@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Family Feud - Landscape Edition</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f59e0b;
+      --gold-light: #fde047;
+      --blue-deep: #0b193d;
+      --blue-mid: #17367d;
+      --blue-card: #1e40af;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 35%, #1d4ed8 0%, #0f2557 45%, #071026 100%);
+      color: #ffffff;
+    }
+
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* Classic gold glowing border */
+    .gold-frame {
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35), inset 0 0 10px rgba(251, 191, 36, 0.15);
+    }
+
+    /* 3D Flip Card Effect for Answers */
+    .flip-card {
+      perspective: 900px;
+      height: 100%;
+      width: 100%;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.revealed .flip-card-inner {
+      transform: rotateX(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .flip-front {
+      background: linear-gradient(180deg, #1e40af 0%, #102a6e 100%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      justify-content: center;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.18), 0 3px 6px rgba(0,0,0,0.4);
+    }
+
+    .flip-back {
+      background: linear-gradient(180deg, #fef3c7 0%, #f59e0b 100%);
+      color: #0b193d;
+      border: 2px solid #fffbeb;
+      transform: rotateX(180deg);
+      justify-content: space-between;
+      box-shadow: inset 0 2px 8px rgba(255,255,255,0.6), 0 3px 10px rgba(0,0,0,0.5);
+    }
+
+    /* Active team glow */
+    .active-team {
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85), inset 0 0 12px rgba(250, 204, 21, 0.3);
+      border-color: #fde047 !important;
+      transform: scale(1.03);
+    }
+
+    /* Pulse for microphone when listening */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-listening {
+      background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+      animation: micPulse 1.3s infinite;
+    }
+
+    /* Strike X Popup Animation */
+    @keyframes strikePop {
+      0% { transform: scale(0.3); opacity: 0; }
+      20% { transform: scale(1.15); opacity: 1; }
+      80% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0; }
+    }
+    .strike-pop {
+      animation: strikePop 1.2s ease-out forwards;
+    }
+
+    /* Subtle scrollbar hiding */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col justify-between p-1.5 sm:p-2.5 select-none">
+
+  <!-- ================= HEADER: SCOREBOARD & CONTROLS ================= -->
+  <header class="flex items-center justify-between gap-2 shrink-0 h-[14vh] max-h-[68px] min-h-[48px]">
+    <!-- Team 1 Score Box -->
+    <div id="team1Box" onclick="editTeamName(0)" title="Tap to edit Team 1 name"
+         class="flex items-center gap-2 bg-slate-900/80 border-2 border-blue-400/60 rounded-xl px-2.5 py-1 cursor-pointer transition-all w-[24%] max-w-[200px] h-full">
+      <div class="flex-1 min-w-0">
+        <div id="team1Name" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-200 truncate">TEAM 1</div>
+        <div id="team1Score" class="font-display text-lg sm:text-2xl font-bold text-yellow-300 leading-none">0</div>
+      </div>
+      <div id="team1Badge" class="hidden sm:flex text-[9px] font-bold bg-yellow-400 text-slate-950 px-1.5 py-0.5 rounded uppercase">TURN</div>
+    </div>
+
+    <!-- Center: Round Pot & Status Pill -->
+    <div class="flex flex-col items-center justify-center flex-1 min-w-0 h-full">
+      <div class="flex items-center gap-2">
+        <span id="phasePill" class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 shadow">
+          FACE-OFF
+        </span>
+        <div class="flex items-center gap-1 bg-slate-950/75 border border-amber-400/60 rounded-full px-2.5 py-0.5">
+          <span class="text-[10px] text-amber-200 uppercase font-semibold">POT</span>
+          <span id="roundPot" class="font-display text-sm sm:text-base font-bold text-yellow-300">0</span>
+        </div>
+        <div id="strikeDisplay" class="flex items-center gap-0.5 ml-1">
+          <!-- Strikes rendered here -->
+        </div>
+      </div>
+      <div id="questionMeta" class="text-[10px] text-blue-200/80 font-medium truncate mt-0.5">
+        Round 1 • Q 1/105
+      </div>
+    </div>
+
+    <!-- Team 2 Score Box -->
+    <div id="team2Box" onclick="editTeamName(1)" title="Tap to edit Team 2 name"
+         class="flex items-center justify-between gap-2 bg-slate-900/80 border-2 border-blue-400/60 rounded-xl px-2.5 py-1 cursor-pointer transition-all w-[24%] max-w-[200px] h-full">
+      <div id="team2Badge" class="hidden sm:flex text-[9px] font-bold bg-yellow-400 text-slate-950 px-1.5 py-0.5 rounded uppercase">TURN</div>
+      <div class="flex-1 min-w-0 text-right">
+        <div id="team2Name" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-200 truncate">TEAM 2</div>
+        <div id="team2Score" class="font-display text-lg sm:text-2xl font-bold text-yellow-300 leading-none">0</div>
+      </div>
+    </div>
+
+    <!-- Quick Utility Icons -->
+    <div class="flex items-center gap-1 shrink-0">
+      <button id="muteBtn" onclick="toggleMute()" title="Mute/Unmute Sound"
+              class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900/80 border border-white/20 flex items-center justify-center text-sm hover:bg-slate-800 active:scale-95">
+        🔊
+      </button>
+      <button onclick="openMenuModal()" title="Host Controls"
+              class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900/80 border border-white/20 flex items-center justify-center text-sm hover:bg-slate-800 active:scale-95">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN AREA: QUESTION & 2-COLUMN BOARD ================= -->
+  <main class="flex-1 flex flex-col justify-center gap-1.5 min-h-0 my-1">
+    <!-- Question Banner -->
+    <div class="gold-frame bg-gradient-to-r from-blue-950 via-blue-900 to-blue-950 rounded-xl px-3 py-1.5 sm:py-2 text-center shrink-0">
+      <h1 id="questionText" class="font-display text-sm sm:text-lg md:text-xl font-bold text-white leading-tight line-clamp-2 drop-shadow">
+        Loading survey question...
+      </h1>
+    </div>
+
+    <!-- Answer Board (Always 2 Columns on Landscape) -->
+    <div class="flex-1 gold-frame bg-slate-950/70 rounded-xl p-1.5 sm:p-2 min-h-0 flex flex-col justify-center">
+      <div id="answerBoard" class="grid grid-cols-2 grid-rows-4 gap-1.5 sm:gap-2 w-full h-full">
+        <!-- 8 slots injected by JS -->
+      </div>
+    </div>
+
+    <!-- Live Voice / Match Feedback Bar -->
+    <div id="feedbackBar"
+         class="h-[6.5vh] min-h-[26px] max-h-[34px] shrink-0 rounded-lg bg-slate-900/85 border border-white/15 px-3 flex items-center justify-center text-[11px] sm:text-xs font-semibold text-blue-100 truncate">
+      Tap the 🎤 mic button or type an answer to begin the Face-Off!
+    </div>
+  </main>
+
+  <!-- ================= FOOTER: VOICE & TEXT INPUT CONTROLS ================= -->
+  <footer class="shrink-0 h-[14vh] min-h-[48px] max-h-[60px] flex items-center gap-1.5 sm:gap-2">
+    <!-- Action Overlay Bar when choosing Play/Pass or Next Round -->
+    <div id="actionPromptBar" class="hidden w-full h-full flex items-center justify-center gap-2 sm:gap-4 bg-slate-900/90 gold-frame rounded-xl px-3">
+      <span id="actionPromptText" class="font-display text-xs sm:text-base text-yellow-300 font-bold uppercase truncate">
+        TEAM 1 WON THE FACE-OFF!
+      </span>
+      <div id="actionPromptButtons" class="flex items-center gap-2 shrink-0">
+        <!-- Buttons injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Normal Answer Submission Bar -->
+    <form id="answerForm" onsubmit="handleTextSubmit(event)" class="w-full h-full flex items-center gap-1.5 sm:gap-2">
+      <!-- Prominent Voice Input Button -->
+      <button type="button" id="micBtn" onclick="toggleVoiceInput()"
+              class="h-full px-3 sm:px-5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg border-2 border-yellow-200 active:scale-95 shrink-0">
+        <span id="micIcon" class="text-base sm:text-lg">🎤</span>
+        <span id="micLabel" class="hidden sm:inline">SPEAK</span>
+      </button>
+
+      <!-- Text Fallback Input -->
+      <input id="answerInput" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+             placeholder="Type or speak your answer..."
+             class="flex-1 h-full rounded-xl bg-white/95 text-slate-950 placeholder-slate-500 font-semibold px-3 text-xs sm:text-sm border-2 border-amber-400/70 focus:outline-none focus:border-yellow-300 min-w-0" />
+
+      <!-- Submit Button -->
+      <button type="submit"
+              class="h-full px-3.5 sm:px-5 rounded-xl bg-gradient-to-b from-blue-500 to-blue-700 text-white font-display font-bold tracking-wider text-xs sm:text-sm border-2 border-blue-300/70 shadow active:scale-95 shrink-0">
+        GO
+      </button>
+
+      <!-- Pass / Skip button for Host -->
+      <button type="button" onclick="skipQuestion()"
+              class="h-full px-2.5 sm:px-3 rounded-xl bg-slate-800/90 text-slate-200 font-semibold text-[11px] sm:text-xs border border-white/20 active:scale-95 shrink-0">
+        SKIP
+      </button>
+    </form>
+  </footer>
+
+  <!-- ================= STRIKE OVERLAY ================= -->
+  <div id="strikeOverlay" class="pointer-events-none fixed inset-0 z-50 hidden items-center justify-center bg-black/35">
+    <div id="strikeOverlayText" class="text-red-500 font-display font-black text-[22vh] leading-none drop-shadow-[0_0_25px_rgba(239,68,68,0.95)] strike-pop">
+      ✖
+    </div>
+  </div>
+
+  <!-- ================= HOST MENU MODAL ================= -->
+  <div id="menuModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-4">
+    <div class="gold-frame bg-slate-900 rounded-2xl p-4 w-full max-w-sm text-center space-y-3">
+      <h2 class="font-display text-xl text-yellow-300 font-bold tracking-wide">HOST CONTROLS</h2>
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <button onclick="revealAllAnswers(); closeMenuModal();" class="p-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white">Reveal All</button>
+        <button onclick="skipQuestion(); closeMenuModal();" class="p-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white">Next Question</button>
+        <button onclick="resetNewGame(); closeMenuModal();" class="p-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950">New Game / Shuffle</button>
+        <button onclick="closeMenuModal()" class="p-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white">Close</button>
+      </div>
+      <p class="text-[11px] text-blue-200/80">
+        Used questions this session: <span id="usedCountText">1</span> / <span id="totalCountText">105</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPT ================= -->
+  <script>
+    // =========================================================================
+    // 1. 105 UNIQUE FAMILY FEUD SURVEY QUESTIONS BANK
+    //    Each answer has: text (display), pts (points), alts (strict synonyms)
+    // =========================================================================
+    const QUESTIONS = [
+      { q: "Name something you do first thing in the morning.", a: [
+        { text: "Brush Teeth", pts: 30, alts: ["teeth", "brush", "toothbrush"] },
+        { text: "Use the Bathroom", pts: 24, alts: ["bathroom", "pee", "toilet", "restroom"] },
+        { text: "Drink Coffee", pts: 18, alts: ["coffee", "tea", "caffeine"] },
+        { text: "Check Phone", pts: 12, alts: ["phone", "cellphone", "texts", "alarm"] },
+        { text: "Stretch / Yawn", pts: 9, alts: ["stretch", "yawn", "wake up"] },
+        { text: "Shower", pts: 7, alts: ["take a shower", "bathe", "wash face"] }
+      ]},
+      { q: "Name a food people commonly eat with their hands.", a: [
+        { text: "Pizza", pts: 34, alts: ["pizza slice", "pepperoni pizza"] },
+        { text: "Hamburger / Burger", pts: 22, alts: ["burger", "hamburger", "cheeseburger"] },
+        { text: "French Fries", pts: 16, alts: ["fries", "french fry", "fry"] },
+        { text: "Tacos", pts: 11, alts: ["taco", "burrito"] },
+        { text: "Chicken Wings", pts: 9, alts: ["wings", "fried chicken", "chicken"] },
+        { text: "Sandwich", pts: 8, alts: ["sub", "hot dog", "hotdog"] }
+      ]},
+      { q: "Name something you might lose in the couch cushions.", a: [
+        { text: "TV Remote", pts: 36, alts: ["remote", "remote control", "clicker"] },
+        { text: "Coins / Change", pts: 28, alts: ["coins", "change", "money", "quarters", "pennies"] },
+        { text: "Phone", pts: 16, alts: ["cell phone", "cellphone", "iphone"] },
+        { text: "Keys", pts: 10, alts: ["car keys", "house keys", "key"] },
+        { text: "Food / Crumbs", pts: 6, alts: ["crumbs", "popcorn", "chips", "candy"] },
+        { text: "Pen / Pencil", pts: 4, alts: ["pen", "pencil"] }
+      ]},
+      { q: "Name an animal you might see at a zoo.", a: [
+        { text: "Lion", pts: 28, alts: ["lions", "big cat"] },
+        { text: "Elephant", pts: 24, alts: ["elephants"] },
+        { text: "Giraffe", pts: 18, alts: ["giraffes"] },
+        { text: "Monkey / Gorilla", pts: 14, alts: ["monkey", "gorilla", "ape", "chimpanzee", "chimp"] },
+        { text: "Tiger", pts: 9, alts: ["tigers"] },
+        { text: "Bear", pts: 7, alts: ["bears", "polar bear", "panda"] }
+      ]},
+      { q: "Name something people forget to pack for vacation.", a: [
+        { text: "Toothbrush", pts: 35, alts: ["toothpaste", "brush"] },
+        { text: "Phone Charger", pts: 25, alts: ["charger", "charging cord", "cord"] },
+        { text: "Underwear", pts: 14, alts: ["socks", "undies"] },
+        { text: "Pajamas", pts: 10, alts: ["sleepwear", "pj", "pjs"] },
+        { text: "Deodorant", pts: 9, alts: ["toiletries"] },
+        { text: "Sunscreen", pts: 7, alts: ["sunblock", "lotion"] }
+      ]},
+      { q: "Name a reason someone might be late for work.", a: [
+        { text: "Traffic", pts: 38, alts: ["bad traffic", "car accident", "traffic jam"] },
+        { text: "Overslept", pts: 29, alts: ["slept in", "alarm didn't go off", "alarm", "sleep"] },
+        { text: "Car Trouble", pts: 14, alts: ["flat tire", "dead battery", "car broke down", "gas"] },
+        { text: "Kids / Family", pts: 8, alts: ["kids", "children", "baby"] },
+        { text: "Weather", pts: 6, alts: ["snow", "rain", "storm", "ice"] },
+        { text: "Lost Keys", pts: 5, alts: ["keys", "couldn't find keys"] }
+      ]},
+      { q: "Name something you bring to the beach.", a: [
+        { text: "Towel", pts: 32, alts: ["beach towel", "towels"] },
+        { text: "Sunscreen", pts: 26, alts: ["sunblock", "suntan lotion"] },
+        { text: "Umbrella", pts: 15, alts: ["beach umbrella", "tent", "canopy"] },
+        { text: "Chair", pts: 11, alts: ["beach chair", "chairs", "blanket"] },
+        { text: "Cooler / Drinks", pts: 9, alts: ["cooler", "water", "drinks", "snacks", "food"] },
+        { text: "Sunglasses", pts: 7, alts: ["shades", "hat"] }
+      ]},
+      { q: "Name a popular pizza topping.", a: [
+        { text: "Pepperoni", pts: 42, alts: ["peps"] },
+        { text: "Cheese", pts: 18, alts: ["extra cheese", "mozzarella"] },
+        { text: "Sausage", pts: 14, alts: ["italian sausage"] },
+        { text: "Mushrooms", pts: 10, alts: ["mushroom"] },
+        { text: "Pineapple", pts: 9, alts: ["hawaiian", "ham"] },
+        { text: "Peppers / Onions", pts: 7, alts: ["peppers", "onions", "green peppers", "bell peppers"] }
+      ]},
+      { q: "Name something people do while stuck in traffic.", a: [
+        { text: "Listen to Music", pts: 35, alts: ["music", "radio", "sing", "podcast"] },
+        { text: "Honk the Horn", pts: 22, alts: ["honk", "beep", "horn"] },
+        { text: "Complain / Yell", pts: 16, alts: ["yell", "scream", "curse", "road rage", "complain"] },
+        { text: "Check Phone", pts: 13, alts: ["text", "phone", "call"] },
+        { text: "Eat / Snack", pts: 8, alts: ["eat", "snack", "drink"] },
+        { text: "People Watch", pts: 6, alts: ["look around", "stare"] }
+      ]},
+      { q: "Name a classic board game.", a: [
+        { text: "Monopoly", pts: 40, alts: [] },
+        { text: "Scrabble", pts: 18, alts: [] },
+        { text: "Clue", pts: 14, alts: ["cluedo"] },
+        { text: "Chess", pts: 12, alts: [] },
+        { text: "Checkers", pts: 9, alts: [] },
+        { text: "Life", pts: 7, alts: ["game of life", "sorry", "uno"] }
+      ]},
+      { q: "Name something you find in a kitchen drawer.", a: [
+        { text: "Silverware / Forks", pts: 34, alts: ["silverware", "utensils", "forks", "spoons", "knives"] },
+        { text: "Scissors", pts: 18, alts: ["pair of scissors"] },
+        { text: "Batteries", pts: 15, alts: ["battery"] },
+        { text: "Rubber Bands", pts: 12, alts: ["rubber band", "twist ties"] },
+        { text: "Pens / Pencils", pts: 11, alts: ["pen", "pencil", "marker"] },
+        { text: "Tape", pts: 10, alts: ["scotch tape", "duct tape"] }
+      ]},
+      { q: "Name a superhero everyone knows.", a: [
+        { text: "Superman", pts: 30, alts: ["clark kent"] },
+        { text: "Batman", pts: 28, alts: ["bruce wayne"] },
+        { text: "Spider-Man", pts: 22, alts: ["spiderman", "peter parker"] },
+        { text: "Wonder Woman", pts: 10, alts: [] },
+        { text: "Iron Man", pts: 6, alts: ["tony stark"] },
+        { text: "Captain America", pts: 4, alts: ["hulk", "thor"] }
+      ]},
+      { q: "Name a place where you have to be quiet.", a: [
+        { text: "Library", pts: 48, alts: [] },
+        { text: "Movie Theater", pts: 20, alts: ["theater", "movies", "cinema"] },
+        { text: "Church", pts: 15, alts: ["temple", "mosque", "service"] },
+        { text: "Hospital", pts: 9, alts: ["doctor office", "clinic"] },
+        { text: "School / Class", pts: 5, alts: ["classroom", "school", "test"] },
+        { text: "Museum", pts: 3, alts: [] }
+      ]},
+      { q: "Name a fruit that is usually red.", a: [
+        { text: "Apple", pts: 38, alts: ["red apple"] },
+        { text: "Strawberry", pts: 29, alts: ["strawberries"] },
+        { text: "Cherry", pts: 15, alts: ["cherries"] },
+        { text: "Watermelon", pts: 9, alts: [] },
+        { text: "Raspberry", pts: 6, alts: ["raspberries"] },
+        { text: "Cranberry", pts: 3, alts: ["tomato", "pomegranate"] }
+      ]},
+      { q: "Name something you see in the sky at night.", a: [
+        { text: "Stars", pts: 44, alts: ["star", "shooting star"] },
+        { text: "Moon", pts: 36, alts: ["full moon"] },
+        { text: "Airplane", pts: 9, alts: ["plane", "jet"] },
+        { text: "Clouds", pts: 6, alts: ["cloud"] },
+        { text: "Satellite", pts: 3, alts: [] },
+        { text: "Bats / Owls", pts: 2, alts: ["bat", "owl", "ufo"] }
+      ]},
+      { q: "Name a holiday where people give gifts.", a: [
+        { text: "Christmas", pts: 58, alts: ["xmas"] },
+        { text: "Birthday", pts: 18, alts: ["birthdays"] },
+        { text: "Valentine's Day", pts: 10, alts: ["valentines", "valentine"] },
+        { text: "Mother's Day", pts: 6, alts: ["mothers day"] },
+        { text: "Hanukkah", pts: 5, alts: ["chanukah"] },
+        { text: "Father's Day", pts: 3, alts: ["fathers day"] }
+      ]},
+      { q: "Name something people are afraid of.", a: [
+        { text: "Spiders", pts: 32, alts: ["spider", "bugs", "insects"] },
+        { text: "Heights", pts: 24, alts: ["falling", "high places"] },
+        { text: "Snakes", pts: 18, alts: ["snake"] },
+        { text: "Darkness", pts: 12, alts: ["the dark", "dark"] },
+        { text: "Public Speaking", pts: 8, alts: ["crowds", "speaking"] },
+        { text: "Clowns", pts: 6, alts: ["clown", "ghosts"] }
+      ]},
+      { q: "Name a popular ice cream flavor.", a: [
+        { text: "Chocolate", pts: 34, alts: [] },
+        { text: "Vanilla", pts: 28, alts: [] },
+        { text: "Strawberry", pts: 14, alts: [] },
+        { text: "Mint Chocolate Chip", pts: 10, alts: ["mint", "mint chip"] },
+        { text: "Cookies & Cream", pts: 8, alts: ["oreo", "cookies and cream"] },
+        { text: "Cookie Dough", pts: 6, alts: ["chocolate chip cookie dough"] }
+      ]},
+      { q: "Name something you put in your coffee.", a: [
+        { text: "Sugar", pts: 36, alts: ["sweetener", "splenda"] },
+        { text: "Cream / Creamer", pts: 32, alts: ["cream", "creamer", "half and half"] },
+        { text: "Milk", pts: 18, alts: ["oat milk", "almond milk"] },
+        { text: "Flavor Syrup", pts: 7, alts: ["syrup", "vanilla", "caramel", "hazelnut"] },
+        { text: "Ice", pts: 4, alts: [] },
+        { text: "Cinnamon", pts: 3, alts: ["whipped cream"] }
+      ]},
+      { q: "Name a job where you wear a uniform.", a: [
+        { text: "Police Officer", pts: 32, alts: ["police", "cop", "officer"] },
+        { text: "Doctor / Nurse", pts: 24, alts: ["nurse", "doctor", "scrubs"] },
+        { text: "Firefighter", pts: 16, alts: ["fireman"] },
+        { text: "Soldier / Military", pts: 14, alts: ["military", "army", "marine", "soldier"] },
+        { text: "Pilot / Flight Attendant", pts: 8, alts: ["pilot", "airline"] },
+        { text: "Mail Carrier", pts: 6, alts: ["mailman", "postal worker", "ups"] }
+      ]},
+      { q: "Name something you do when you're bored.", a: [
+        { text: "Watch TV / Netflix", pts: 32, alts: ["watch tv", "tv", "netflix", "movies", "youtube"] },
+        { text: "Scroll Phone", pts: 26, alts: ["phone", "social media", "tiktok", "instagram"] },
+        { text: "Sleep / Nap", pts: 15, alts: ["sleep", "nap", "take a nap"] },
+        { text: "Eat / Snack", pts: 11, alts: ["eat", "snack", "cook"] },
+        { text: "Play Video Games", pts: 9, alts: ["video games", "games", "gaming"] },
+        { text: "Read a Book", pts: 7, alts: ["read", "book"] }
+      ]},
+      { q: "Name a vegetable kids often refuse to eat.", a: [
+        { text: "Broccoli", pts: 46, alts: [] },
+        { text: "Brussels Sprouts", pts: 22, alts: ["brussel sprouts", "sprouts"] },
+        { text: "Spinach", pts: 12, alts: [] },
+        { text: "Peas", pts: 9, alts: ["green peas"] },
+        { text: "Asparagus", pts: 6, alts: [] },
+        { text: "Cauliflower", pts: 5, alts: ["carrots", "lima beans"] }
+      ]},
+      { q: "Name something you might see on a farm.", a: [
+        { text: "Cow", pts: 30, alts: ["cows", "cattle", "bull"] },
+        { text: "Tractor", pts: 24, alts: ["tractors"] },
+        { text: "Barn", pts: 18, alts: ["red barn"] },
+        { text: "Chicken", pts: 12, alts: ["chickens", "rooster"] },
+        { text: "Pig", pts: 10, alts: ["pigs", "hog"] },
+        { text: "Horse", pts: 6, alts: ["horses", "sheep"] }
+      ]},
+      { q: "Name a sport played with a round ball.", a: [
+        { text: "Basketball", pts: 34, alts: ["bball"] },
+        { text: "Soccer", pts: 28, alts: ["futbol"] },
+        { text: "Baseball", pts: 16, alts: ["softball"] },
+        { text: "Tennis", pts: 10, alts: [] },
+        { text: "Golf", pts: 7, alts: [] },
+        { text: "Volleyball", pts: 5, alts: ["bowling"] }
+      ]},
+      { q: "Name something you keep in your car glove box.", a: [
+        { text: "Registration / Insurance", pts: 38, alts: ["registration", "insurance", "papers", "documents"] },
+        { text: "Napkins", pts: 24, alts: ["tissues", "paper towels"] },
+        { text: "Owner's Manual", pts: 16, alts: ["manual", "book"] },
+        { text: "Flashlight", pts: 9, alts: [] },
+        { text: "Pen", pts: 7, alts: ["pencil"] },
+        { text: "Sunglasses", pts: 6, alts: ["charger", "tire gauge"] }
+      ]},
+      { q: "Name something that melts.", a: [
+        { text: "Ice", pts: 36, alts: ["ice cube", "snow"] },
+        { text: "Ice Cream", pts: 28, alts: ["popsicle"] },
+        { text: "Butter", pts: 14, alts: ["margarine"] },
+        { text: "Cheese", pts: 10, alts: [] },
+        { text: "Chocolate", pts: 8, alts: ["candy"] },
+        { text: "Candle Wax", pts: 4, alts: ["wax", "candle"] }
+      ]},
+      { q: "Name a movie genre people love.", a: [
+        { text: "Comedy", pts: 30, alts: ["funny"] },
+        { text: "Action", pts: 26, alts: ["adventure"] },
+        { text: "Horror / Scary", pts: 18, alts: ["horror", "scary", "thriller"] },
+        { text: "Romance", pts: 12, alts: ["romcom", "love"] },
+        { text: "Sci-Fi", pts: 8, alts: ["science fiction", "fantasy"] },
+        { text: "Drama", pts: 6, alts: [] }
+      ]},
+      { q: "Name something you wear on your head.", a: [
+        { text: "Hat / Cap", pts: 48, alts: ["hat", "cap", "baseball cap", "beanie"] },
+        { text: "Helmet", pts: 18, alts: ["bike helmet"] },
+        { text: "Sunglasses", pts: 12, alts: ["glasses", "shades"] },
+        { text: "Headband", pts: 9, alts: ["bandana"] },
+        { text: "Headphones", pts: 8, alts: ["earmuffs"] },
+        { text: "Crown / Wig", pts: 5, alts: ["crown", "wig", "tiara"] }
+      ]},
+      { q: "Name something you do before going to bed.", a: [
+        { text: "Brush Teeth", pts: 40, alts: ["teeth", "brush"] },
+        { text: "Put on Pajamas", pts: 18, alts: ["pajamas", "change clothes"] },
+        { text: "Set Alarm", pts: 14, alts: ["alarm"] },
+        { text: "Use Bathroom", pts: 12, alts: ["bathroom", "pee"] },
+        { text: "Read / Watch TV", pts: 9, alts: ["read", "tv", "phone"] },
+        { text: "Lock Doors", pts: 7, alts: ["lock", "lights off"] }
+      ]},
+      { q: "Name a common pet other than a dog or cat.", a: [
+        { text: "Fish", pts: 38, alts: ["goldfish", "betta"] },
+        { text: "Hamster", pts: 20, alts: ["guinea pig", "gerbil"] },
+        { text: "Bird", pts: 18, alts: ["parrot", "parakeet"] },
+        { text: "Rabbit / Bunny", pts: 11, alts: ["rabbit", "bunny"] },
+        { text: "Turtle", pts: 8, alts: ["tortoise"] },
+        { text: "Snake / Lizard", pts: 5, alts: ["snake", "lizard", "gecko"] }
+      ]},
+      { q: "Name a breakfast food that is sweet.", a: [
+        { text: "Pancakes", pts: 34, alts: ["pancake"] },
+        { text: "Waffles", pts: 22, alts: ["waffle"] },
+        { text: "Donuts", pts: 18, alts: ["donut", "doughnut"] },
+        { text: "French Toast", pts: 12, alts: [] },
+        { text: "Cinnamon Roll", pts: 8, alts: ["muffin"] },
+        { text: "Cereal", pts: 6, alts: ["pop tart"] }
+      ]},
+      { q: "Name a room in the house where you spend the most time.", a: [
+        { text: "Bedroom", pts: 36, alts: ["bed"] },
+        { text: "Living Room", pts: 34, alts: ["family room", "den", "couch"] },
+        { text: "Kitchen", pts: 16, alts: [] },
+        { text: "Bathroom", pts: 8, alts: [] },
+        { text: "Office", pts: 4, alts: ["home office", "desk"] },
+        { text: "Basement / Garage", pts: 2, alts: ["basement", "garage"] }
+      ]},
+      { q: "Name something that gets wet when it rains.", a: [
+        { text: "Car", pts: 26, alts: ["cars", "roads", "street"] },
+        { text: "Grass / Plants", pts: 24, alts: ["grass", "yard", "trees", "flowers"] },
+        { text: "Clothes / Shoes", pts: 20, alts: ["clothes", "shoes", "people", "hair"] },
+        { text: "Roof / House", pts: 16, alts: ["roof", "house", "windows"] },
+        { text: "Sidewalk", pts: 9, alts: ["ground", "pavement"] },
+        { text: "Umbrella", pts: 5, alts: [] }
+      ]},
+      { q: "Name a musical instrument.", a: [
+        { text: "Guitar", pts: 34, alts: ["electric guitar", "acoustic guitar"] },
+        { text: "Piano", pts: 28, alts: ["keyboard"] },
+        { text: "Drums", pts: 16, alts: ["drum"] },
+        { text: "Violin", pts: 10, alts: ["fiddle"] },
+        { text: "Trumpet", pts: 7, alts: ["horn"] },
+        { text: "Flute / Saxophone", pts: 5, alts: ["flute", "saxophone", "sax"] }
+      ]},
+      { q: "Name a reason people go to the doctor.", a: [
+        { text: "Sick / Cold / Flu", pts: 38, alts: ["sick", "cold", "flu", "fever"] },
+        { text: "Checkup / Physical", pts: 26, alts: ["checkup", "physical", "yearly"] },
+        { text: "Pain / Injury", pts: 18, alts: ["pain", "injury", "hurt", "broken bone"] },
+        { text: "Shots / Vaccines", pts: 8, alts: ["shot", "vaccine", "flu shot"] },
+        { text: "Prescription Refill", pts: 6, alts: ["prescription", "medicine", "meds"] },
+        { text: "Allergies", pts: 4, alts: ["rash"] }
+      ]},
+      { q: "Name something you use at a barbecue.", a: [
+        { text: "Grill", pts: 38, alts: ["bbq", "charcoal"] },
+        { text: "Tongs / Spatula", pts: 24, alts: ["tongs", "spatula", "fork"] },
+        { text: "Ketchup / Mustard", pts: 16, alts: ["ketchup", "mustard", "bbq sauce", "sauce"] },
+        { text: "Paper Plates", pts: 10, alts: ["plates", "napkins"] },
+        { text: "Buns", pts: 7, alts: ["bread"] },
+        { text: "Cooler / Ice", pts: 5, alts: ["cooler", "ice", "drinks"] }
+      ]},
+      { q: "Name a country people love to visit on vacation.", a: [
+        { text: "Italy", pts: 28, alts: ["rome"] },
+        { text: "France", pts: 24, alts: ["paris"] },
+        { text: "Mexico", pts: 18, alts: ["cancun"] },
+        { text: "Japan", pts: 12, alts: ["tokyo"] },
+        { text: "Spain", pts: 10, alts: ["barcelona"] },
+        { text: "England / UK", pts: 8, alts: ["england", "london", "uk", "greece"] }
+      ]},
+      { q: "Name something you buy at a movie theater concession stand.", a: [
+        { text: "Popcorn", pts: 52, alts: [] },
+        { text: "Soda / Drink", pts: 22, alts: ["soda", "pop", "coke", "drink", "water"] },
+        { text: "Candy", pts: 16, alts: ["m&ms", "skittles", "chocolate", "sour patch"] },
+        { text: "Nachos", pts: 6, alts: ["cheese"] },
+        { text: "Hot Dog", pts: 2, alts: ["pretzel"] },
+        { text: "ICEE / Slushie", pts: 2, alts: ["icee", "slushie"] }
+      ]},
+      { q: "Name something that has wheels.", a: [
+        { text: "Car", pts: 42, alts: ["truck", "suv", "van"] },
+        { text: "Bicycle / Bike", pts: 24, alts: ["bike", "bicycle"] },
+        { text: "Bus", pts: 12, alts: ["school bus"] },
+        { text: "Skateboard", pts: 10, alts: ["roller skates", "scooter"] },
+        { text: "Shopping Cart", pts: 7, alts: ["cart", "wagon"] },
+        { text: "Wheelchair", pts: 5, alts: ["stroller", "suitcase"] }
+      ]},
+      { q: "Name something you might find in a school backpack.", a: [
+        { text: "Books / Textbooks", pts: 30, alts: ["books", "textbook", "textbooks"] },
+        { text: "Notebooks / Paper", pts: 24, alts: ["notebook", "notebooks", "paper", "binder"] },
+        { text: "Pencils / Pens", pts: 22, alts: ["pencil", "pencils", "pen", "pens"] },
+        { text: "Laptop / Tablet", pts: 10, alts: ["laptop", "chromebook", "ipad"] },
+        { text: "Lunch / Snacks", pts: 8, alts: ["lunch", "snacks", "food", "water bottle"] },
+        { text: "Calculator", pts: 6, alts: ["folder"] }
+      ]},
+      { q: "Name a holiday food served at Thanksgiving.", a: [
+        { text: "Turkey", pts: 48, alts: [] },
+        { text: "Mashed Potatoes", pts: 18, alts: ["potatoes", "gravy"] },
+        { text: "Stuffing", pts: 14, alts: ["dressing"] },
+        { text: "Pumpkin Pie", pts: 10, alts: ["pie"] },
+        { text: "Cranberry Sauce", pts: 6, alts: ["cranberries"] },
+        { text: "Green Bean Casserole", pts: 4, alts: ["mac and cheese", "rolls", "yams"] }
+      ]},
+      { q: "Name a card game people play with friends.", a: [
+        { text: "Uno", pts: 34, alts: [] },
+        { text: "Poker", pts: 22, alts: ["texas holdem"] },
+        { text: "Go Fish", pts: 14, alts: [] },
+        { text: "Blackjack / 21", pts: 12, alts: ["blackjack", "21"] },
+        { text: "Spades / Hearts", pts: 10, alts: ["spades", "hearts", "rummy"] },
+        { text: "Crazy Eights", pts: 8, alts: ["war", "solitaire"] }
+      ]},
+      { q: "Name something that makes a loud noise.", a: [
+        { text: "Thunder", pts: 26, alts: ["storm", "lightning"] },
+        { text: "Siren / Alarm", pts: 24, alts: ["siren", "alarm", "fire truck", "police"] },
+        { text: "Airplane", pts: 16, alts: ["jet", "rocket"] },
+        { text: "Train", pts: 12, alts: ["horn"] },
+        { text: "Dog Barking", pts: 12, alts: ["dog", "barking"] },
+        { text: "Lawn Mower", pts: 10, alts: ["fireworks", "drill", "vacuum"] }
+      ]},
+      { q: "Name something you see in a park.", a: [
+        { text: "Trees", pts: 28, alts: ["tree", "grass", "flowers"] },
+        { text: "Playground / Swings", pts: 26, alts: ["playground", "swings", "slide"] },
+        { text: "Benches", pts: 18, alts: ["bench", "picnic table"] },
+        { text: "Dogs", pts: 14, alts: ["dog", "people"] },
+        { text: "Pond / Ducks", pts: 8, alts: ["pond", "lake", "ducks"] },
+        { text: "Fountain", pts: 6, alts: ["statue", "trail"] }
+      ]},
+      { q: "Name a fast food chain known for burgers.", a: [
+        { text: "McDonald's", pts: 42, alts: ["mcdonalds", "mickeys"] },
+        { text: "Burger King", pts: 20, alts: ["bk"] },
+        { text: "Wendy's", pts: 18, alts: ["wendys"] },
+        { text: "Five Guys", pts: 8, alts: [] },
+        { text: "In-N-Out", pts: 7, alts: ["in and out"] },
+        { text: "Whataburger / Culver's", pts: 5, alts: ["whataburger", "culvers", "sonic", "arby's"] }
+      ]},
+      { q: "Name something you take a picture of on vacation.", a: [
+        { text: "Landmarks / Monuments", pts: 34, alts: ["landmarks", "monuments", "buildings"] },
+        { text: "Family / Friends", pts: 28, alts: ["family", "friends", "selfie", "people"] },
+        { text: "Sunset / Scenery", pts: 18, alts: ["sunset", "scenery", "view", "beach", "ocean"] },
+        { text: "Food", pts: 10, alts: ["meals", "dinner"] },
+        { text: "Animals / Wildlife", pts: 6, alts: ["animals", "wildlife"] },
+        { text: "Hotel Room", pts: 4, alts: ["hotel", "airport"] }
+      ]},
+      { q: "Name a flavor of potato chips.", a: [
+        { text: "Plain / Salted", pts: 30, alts: ["original", "classic", "salted", "plain"] },
+        { text: "Barbecue", pts: 28, alts: ["bbq"] },
+        { text: "Sour Cream & Onion", pts: 20, alts: ["sour cream"] },
+        { text: "Salt & Vinegar", pts: 12, alts: ["vinegar"] },
+        { text: "Cheddar / Cheese", pts: 6, alts: ["cheddar", "cheese"] },
+        { text: "Jalapeño", pts: 4, alts: ["spicy", "hot"] }
+      ]},
+      { q: "Name something you do on a rainy day.", a: [
+        { text: "Watch Movies / TV", pts: 38, alts: ["movies", "tv", "netflix"] },
+        { text: "Sleep / Nap", pts: 24, alts: ["sleep", "nap"] },
+        { text: "Read a Book", pts: 16, alts: ["read", "book"] },
+        { text: "Play Games", pts: 10, alts: ["board games", "video games", "cards"] },
+        { text: "Clean the House", pts: 7, alts: ["clean", "chores"] },
+        { text: "Bake / Cook", pts: 5, alts: ["bake", "cook", "soup"] }
+      ]},
+      { q: "Name something people collect as a hobby.", a: [
+        { text: "Coins", pts: 32, alts: ["quarters", "money", "penny"] },
+        { text: "Stamps", pts: 22, alts: [] },
+        { text: "Trading Cards", pts: 18, alts: ["cards", "baseball cards", "pokemon"] },
+        { text: "Shoes / Sneakers", pts: 12, alts: ["shoes", "sneakers"] },
+        { text: "Action Figures / Dolls", pts: 10, alts: ["toys", "dolls", "figures", "funko"] },
+        { text: "Vinyl Records", pts: 6, alts: ["records", "books", "magnets"] }
+      ]},
+      { q: "Name a reason to celebrate.", a: [
+        { text: "Birthday", pts: 38, alts: [] },
+        { text: "Wedding / Anniversary", pts: 22, alts: ["wedding", "anniversary"] },
+        { text: "Graduation", pts: 16, alts: ["school"] },
+        { text: "New Job / Promotion", pts: 10, alts: ["promotion", "job", "raise"] },
+        { text: "Holiday / New Year", pts: 8, alts: ["holiday", "new year", "christmas"] },
+        { text: "New Baby", pts: 6, alts: ["baby", "winning"] }
+      ]},
+      { q: "Name a household chore nobody likes doing.", a: [
+        { text: "Cleaning the Bathroom", pts: 32, alts: ["bathroom", "toilet", "scrubbing toilet"] },
+        { text: "Washing Dishes", pts: 26, alts: ["dishes", "dishwasher"] },
+        { text: "Laundry / Folding", pts: 18, alts: ["laundry", "folding", "ironing"] },
+        { text: "Vacuuming / Mopping", pts: 12, alts: ["vacuum", "vacuuming", "mopping", "sweeping"] },
+        { text: "Taking out Trash", pts: 8, alts: ["trash", "garbage"] },
+        { text: "Mowing the Lawn", pts: 4, alts: ["lawn", "yard work"] }
+      ]},
+      { q: "Name something you find in a hotel room.", a: [
+        { text: "Bed / Pillows", pts: 34, alts: ["bed", "pillows", "sheets"] },
+        { text: "TV / Remote", pts: 22, alts: ["tv", "television", "remote"] },
+        { text: "Towels", pts: 18, alts: ["washcloth"] },
+        { text: "Bible / Book", pts: 10, alts: ["bible"] },
+        { text: "Mini Fridge / Coffee", pts: 9, alts: ["fridge", "coffee maker", "coffee"] },
+        { text: "Shampoo / Soap", pts: 7, alts: ["shampoo", "soap", "iron", "lamp"] }
+      ]},
+      { q: "Name a color of the rainbow.", a: [
+        { text: "Red", pts: 28, alts: [] },
+        { text: "Blue", pts: 24, alts: [] },
+        { text: "Yellow", pts: 18, alts: [] },
+        { text: "Green", pts: 14, alts: [] },
+        { text: "Purple / Violet", pts: 10, alts: ["purple", "violet"] },
+        { text: "Orange", pts: 6, alts: ["indigo"] }
+      ]},
+      { q: "Name something you buy at a grocery store every week.", a: [
+        { text: "Milk", pts: 32, alts: [] },
+        { text: "Bread", pts: 26, alts: [] },
+        { text: "Eggs", pts: 20, alts: [] },
+        { text: "Fruit / Bananas", pts: 10, alts: ["fruit", "bananas", "apples"] },
+        { text: "Cheese", pts: 7, alts: [] },
+        { text: "Chicken / Meat", pts: 5, alts: ["meat", "chicken", "vegetables"] }
+      ]},
+      { q: "Name a winter activity.", a: [
+        { text: "Skiing", pts: 30, alts: ["ski"] },
+        { text: "Sledding", pts: 24, alts: ["sled", "tubing"] },
+        { text: "Ice Skating", pts: 18, alts: ["skating"] },
+        { text: "Snowboarding", pts: 12, alts: [] },
+        { text: "Snowman / Snowball", pts: 10, alts: ["snowman", "snowball fight", "snow"] },
+        { text: "Hot Chocolate", pts: 6, alts: ["shoveling"] }
+      ]},
+      { q: "Name something you associate with camping.", a: [
+        { text: "Tent", pts: 38, alts: [] },
+        { text: "Campfire", pts: 26, alts: ["fire", "bonfire"] },
+        { text: "S'mores / Marshmallows", pts: 16, alts: ["smores", "marshmallows"] },
+        { text: "Sleeping Bag", pts: 10, alts: [] },
+        { text: "Flashlight", pts: 6, alts: ["lantern"] },
+        { text: "Bugs / Mosquitoes", pts: 4, alts: ["mosquitoes", "bugs", "bears"] }
+      ]},
+      { q: "Name a popular dog breed.", a: [
+        { text: "Golden Retriever", pts: 30, alts: ["golden"] },
+        { text: "Labrador", pts: 24, alts: ["lab", "black lab"] },
+        { text: "German Shepherd", pts: 18, alts: ["shepherd"] },
+        { text: "Poodle", pts: 11, alts: ["goldendoodle"] },
+        { text: "Bulldog", pts: 10, alts: ["french bulldog", "frenchie"] },
+        { text: "Beagle / Chihuahua", pts: 7, alts: ["beagle", "chihuahua", "husky"] }
+      ]},
+      { q: "Name something that comes in a can.", a: [
+        { text: "Soda / Pop", pts: 34, alts: ["soda", "pop", "coke", "pepsi", "beer"] },
+        { text: "Soup", pts: 26, alts: ["tomato soup", "chicken noodle"] },
+        { text: "Beans", pts: 16, alts: ["baked beans"] },
+        { text: "Tuna", pts: 12, alts: [] },
+        { text: "Vegetables / Corn", pts: 8, alts: ["corn", "peas", "vegetables"] },
+        { text: "Dog / Cat Food", pts: 4, alts: ["pet food", "dog food", "cat food"] }
+      ]},
+      { q: "Name a famous city in the United States.", a: [
+        { text: "New York City", pts: 38, alts: ["new york", "nyc"] },
+        { text: "Los Angeles", pts: 22, alts: ["la", "hollywood"] },
+        { text: "Chicago", pts: 16, alts: [] },
+        { text: "Las Vegas", pts: 10, alts: ["vegas"] },
+        { text: "Miami", pts: 8, alts: [] },
+        { text: "San Francisco", pts: 6, alts: ["boston", "seattle", "dallas"] }
+      ]},
+      { q: "Name something you put butter on.", a: [
+        { text: "Toast / Bread", pts: 40, alts: ["toast", "bread", "rolls"] },
+        { text: "Popcorn", pts: 22, alts: [] },
+        { text: "Baked Potato", pts: 16, alts: ["potato", "mashed potatoes"] },
+        { text: "Corn on the Cob", pts: 10, alts: ["corn"] },
+        { text: "Pancakes / Waffles", pts: 8, alts: ["pancakes", "waffles"] },
+        { text: "Bagel / Muffin", pts: 4, alts: ["bagel", "muffin"] }
+      ]},
+      { q: "Name a reason people stay up late.", a: [
+        { text: "Watching TV / Movies", pts: 32, alts: ["tv", "netflix", "movies"] },
+        { text: "Phone / Social Media", pts: 24, alts: ["phone", "scrolling", "tiktok"] },
+        { text: "Work / Studying", pts: 16, alts: ["work", "homework", "studying"] },
+        { text: "Video Games", pts: 12, alts: ["gaming", "games"] },
+        { text: "Can't Sleep / Stress", pts: 10, alts: ["insomnia", "cant sleep", "stress"] },
+        { text: "Partying / Friends", pts: 6, alts: ["party", "friends"] }
+      ]},
+      { q: "Name something you might spill on your shirt.", a: [
+        { text: "Coffee", pts: 32, alts: ["tea"] },
+        { text: "Ketchup / Sauce", pts: 26, alts: ["ketchup", "sauce", "mustard", "spaghetti"] },
+        { text: "Wine / Soda", pts: 18, alts: ["wine", "soda", "juice", "drink"] },
+        { text: "Ice Cream", pts: 10, alts: ["chocolate"] },
+        { text: "Water", pts: 8, alts: [] },
+        { text: "Grease / Oil", pts: 6, alts: ["soup", "grease"] }
+      ]},
+      { q: "Name a sea creature.", a: [
+        { text: "Shark", pts: 30, alts: ["sharks"] },
+        { text: "Dolphin", pts: 24, alts: ["dolphins"] },
+        { text: "Whale", pts: 18, alts: ["whales"] },
+        { text: "Octopus", pts: 12, alts: ["squid"] },
+        { text: "Jellyfish", pts: 9, alts: [] },
+        { text: "Fish / Turtle", pts: 7, alts: ["fish", "turtle", "crab", "starfish"] }
+      ]},
+      { q: "Name something you find in a toolbox.", a: [
+        { text: "Hammer", pts: 36, alts: [] },
+        { text: "Screwdriver", pts: 28, alts: [] },
+        { text: "Wrench", pts: 14, alts: [] },
+        { text: "Pliers", pts: 10, alts: [] },
+        { text: "Tape Measure", pts: 7, alts: ["measuring tape"] },
+        { text: "Nails / Screws", pts: 5, alts: ["nails", "screws", "drill"] }
+      ]},
+      { q: "Name something that is usually yellow.", a: [
+        { text: "Banana", pts: 36, alts: ["bananas"] },
+        { text: "Sun", pts: 28, alts: ["sunlight"] },
+        { text: "School Bus", pts: 16, alts: ["bus", "taxi"] },
+        { text: "Lemon", pts: 10, alts: ["lemons"] },
+        { text: "Sunflower", pts: 6, alts: ["flower"] },
+        { text: "Rubber Duck", pts: 4, alts: ["duck", "cheese", "bee"] }
+      ]},
+      { q: "Name a popular birthday cake flavor.", a: [
+        { text: "Chocolate", pts: 38, alts: [] },
+        { text: "Vanilla / White", pts: 30, alts: ["vanilla", "white cake"] },
+        { text: "Funfetti", pts: 12, alts: ["confetti", "sprinkles"] },
+        { text: "Red Velvet", pts: 10, alts: [] },
+        { text: "Ice Cream Cake", pts: 6, alts: ["ice cream"] },
+        { text: "Strawberry", pts: 4, alts: ["carrot"] }
+      ]},
+      { q: "Name something you do at a birthday party.", a: [
+        { text: "Eat Cake", pts: 36, alts: ["cake", "ice cream"] },
+        { text: "Open Gifts", pts: 26, alts: ["presents", "gifts"] },
+        { text: "Sing Happy Birthday", pts: 18, alts: ["sing", "candles"] },
+        { text: "Play Games", pts: 12, alts: ["games"] },
+        { text: "Eat Pizza", pts: 5, alts: ["eat", "food"] },
+        { text: "Take Photos", pts: 3, alts: ["dance", "music"] }
+      ]},
+      { q: "Name a reason to visit the dentist.", a: [
+        { text: "Cleaning / Checkup", pts: 44, alts: ["cleaning", "checkup"] },
+        { text: "Cavity / Filling", pts: 24, alts: ["cavity", "filling"] },
+        { text: "Toothache / Pain", pts: 18, alts: ["toothache", "pain", "hurt"] },
+        { text: "Braces", pts: 6, alts: [] },
+        { text: "Pull a Tooth", pts: 5, alts: ["wisdom teeth", "extraction"] },
+        { text: "Whitening", pts: 3, alts: [] }
+      ]},
+      { q: "Name something you keep in your wallet.", a: [
+        { text: "Money / Cash", pts: 36, alts: ["cash", "money", "bills"] },
+        { text: "Credit / Debit Card", pts: 30, alts: ["credit card", "debit card", "card", "cards"] },
+        { text: "Driver's License / ID", pts: 22, alts: ["id", "license", "drivers license"] },
+        { text: "Photos", pts: 6, alts: ["pictures"] },
+        { text: "Receipts", pts: 4, alts: ["receipt"] },
+        { text: "Gift Card", pts: 2, alts: ["membership card", "insurance"] }
+      ]},
+      { q: "Name something that runs on batteries.", a: [
+        { text: "TV Remote", pts: 34, alts: ["remote", "clicker"] },
+        { text: "Flashlight", pts: 22, alts: [] },
+        { text: "Toys", pts: 18, alts: ["toy", "kids toy"] },
+        { text: "Game Controller", pts: 12, alts: ["controller", "xbox", "playstation"] },
+        { text: "Clock / Watch", pts: 8, alts: ["clock", "watch"] },
+        { text: "Smoke Detector", pts: 6, alts: ["mouse", "smoke alarm"] }
+      ]},
+      { q: "Name a popular Thanksgiving side dish.", a: [
+        { text: "Mashed Potatoes", pts: 34, alts: ["potatoes"] },
+        { text: "Stuffing", pts: 28, alts: ["dressing"] },
+        { text: "Mac & Cheese", pts: 16, alts: ["macaroni", "mac and cheese"] },
+        { text: "Green Bean Casserole", pts: 10, alts: ["green beans"] },
+        { text: "Rolls / Bread", pts: 7, alts: ["rolls", "bread", "biscuits"] },
+        { text: "Sweet Potatoes / Yams", pts: 5, alts: ["sweet potatoes", "yams", "cranberry"] }
+      ]},
+      { q: "Name a Disney movie everyone loves.", a: [
+        { text: "The Lion King", pts: 32, alts: ["lion king"] },
+        { text: "Frozen", pts: 24, alts: [] },
+        { text: "Toy Story", pts: 16, alts: [] },
+        { text: "Finding Nemo", pts: 10, alts: ["nemo"] },
+        { text: "Aladdin", pts: 10, alts: [] },
+        { text: "Beauty & the Beast", pts: 8, alts: ["cinderella", "moana", "shrek"] }
+      ]},
+      { q: "Name something you associate with Halloween.", a: [
+        { text: "Pumpkins / Jack-o'-lantern", pts: 34, alts: ["pumpkin", "pumpkins", "jack o lantern"] },
+        { text: "Candy", pts: 28, alts: ["trick or treat"] },
+        { text: "Costumes", pts: 18, alts: ["costume"] },
+        { text: "Ghosts", pts: 10, alts: ["ghost", "haunted house"] },
+        { text: "Witches", pts: 6, alts: ["witch", "skeleton"] },
+        { text: "Bats / Spiders", pts: 4, alts: ["bats", "spiders", "spider webs"] }
+      ]},
+      { q: "Name a popular soda brand.", a: [
+        { text: "Coca-Cola", pts: 40, alts: ["coke", "coca cola"] },
+        { text: "Pepsi", pts: 26, alts: [] },
+        { text: "Sprite", pts: 14, alts: [] },
+        { text: "Dr Pepper", pts: 10, alts: ["dr. pepper"] },
+        { text: "Mountain Dew", pts: 6, alts: ["mtn dew"] },
+        { text: "Root Beer / Fanta", pts: 4, alts: ["root beer", "fanta", "7up"] }
+      ]},
+      { q: "Name something you do when you win the lottery.", a: [
+        { text: "Buy a House", pts: 34, alts: ["house", "mansion"] },
+        { text: "Buy a Car", pts: 22, alts: ["car", "cars"] },
+        { text: "Travel the World", pts: 18, alts: ["travel", "vacation"] },
+        { text: "Quit My Job", pts: 12, alts: ["quit", "retire"] },
+        { text: "Pay Off Debt", pts: 8, alts: ["debt", "bills"] },
+        { text: "Help Family / Donate", pts: 6, alts: ["family", "donate", "charity", "save", "invest"] }
+      ]},
+      { q: "Name something that is sticky.", a: [
+        { text: "Glue", pts: 34, alts: ["super glue"] },
+        { text: "Tape", pts: 24, alts: ["duct tape"] },
+        { text: "Honey", pts: 18, alts: ["syrup", "maple syrup"] },
+        { text: "Gum", pts: 12, alts: ["chewing gum"] },
+        { text: "Candy / Caramel", pts: 8, alts: ["candy", "caramel", "lollipop"] },
+        { text: "Peanut Butter / Jam", pts: 4, alts: ["jelly", "jam", "peanut butter"] }
+      ]},
+      { q: "Name a part of a bicycle.", a: [
+        { text: "Wheels / Tires", pts: 34, alts: ["wheel", "wheels", "tire", "tires"] },
+        { text: "Pedals", pts: 24, alts: ["pedal"] },
+        { text: "Handlebars", pts: 18, alts: ["handles"] },
+        { text: "Seat", pts: 12, alts: ["saddle"] },
+        { text: "Chain", pts: 8, alts: [] },
+        { text: "Brakes / Bell", pts: 4, alts: ["brakes", "brake", "bell"] }
+      ]},
+      { q: "Name a common sandwich filling.", a: [
+        { text: "Ham", pts: 28, alts: [] },
+        { text: "Turkey", pts: 26, alts: [] },
+        { text: "Peanut Butter & Jelly", pts: 18, alts: ["pb&j", "peanut butter", "jelly"] },
+        { text: "Cheese", pts: 12, alts: ["grilled cheese"] },
+        { text: "Tuna", pts: 10, alts: ["tuna salad"] },
+        { text: "BLT / Bacon", pts: 6, alts: ["bacon", "blt", "chicken", "bologna"] }
+      ]},
+      { q: "Name something you see in an airport.", a: [
+        { text: "Airplanes", pts: 36, alts: ["plane", "planes", "jets"] },
+        { text: "Luggage / Suitcases", pts: 26, alts: ["luggage", "suitcase", "bags"] },
+        { text: "Security / TSA", pts: 16, alts: ["tsa", "security"] },
+        { text: "People / Travelers", pts: 10, alts: ["people", "crowd", "lines"] },
+        { text: "Pilots / Crew", pts: 7, alts: ["pilot", "flight attendant"] },
+        { text: "Shops / Restaurants", pts: 5, alts: ["food", "shops", "gates"] }
+      ]},
+      { q: "Name a topping you put on a hot dog.", a: [
+        { text: "Ketchup", pts: 36, alts: [] },
+        { text: "Mustard", pts: 30, alts: [] },
+        { text: "Relish", pts: 16, alts: ["pickles"] },
+        { text: "Onions", pts: 10, alts: ["onion"] },
+        { text: "Chili", pts: 5, alts: [] },
+        { text: "Cheese / Sauerkraut", pts: 3, alts: ["cheese", "sauerkraut"] }
+      ]},
+      { q: "Name something you might forget to turn off.", a: [
+        { text: "Lights", pts: 42, alts: ["light", "lamp"] },
+        { text: "Stove / Oven", pts: 24, alts: ["stove", "oven", "burner"] },
+        { text: "TV", pts: 14, alts: ["television"] },
+        { text: "Iron / Curling Iron", pts: 10, alts: ["iron", "straightener"] },
+        { text: "Water / Faucet", pts: 6, alts: ["water", "faucet", "hose"] },
+        { text: "Car Lights", pts: 4, alts: ["headlights", "ac", "fan"] }
+      ]},
+      { q: "Name a piece of furniture in a living room.", a: [
+        { text: "Couch / Sofa", pts: 46, alts: ["couch", "sofa", "sectional"] },
+        { text: "Coffee Table", pts: 20, alts: ["table"] },
+        { text: "TV Stand", pts: 14, alts: ["tv", "entertainment center"] },
+        { text: "Recliner / Chair", pts: 12, alts: ["chair", "recliner", "armchair"] },
+        { text: "Lamp", pts: 5, alts: [] },
+        { text: "Bookshelf / Rug", pts: 3, alts: ["bookshelf", "rug", "end table"] }
+      ]},
+      { q: "Name a dessert that is usually served warm.", a: [
+        { text: "Apple Pie / Pie", pts: 32, alts: ["pie", "apple pie", "peach cobbler", "cobbler"] },
+        { text: "Brownies", pts: 26, alts: ["brownie"] },
+        { text: "Cookies", pts: 20, alts: ["cookie", "chocolate chip cookie"] },
+        { text: "Lava Cake", pts: 10, alts: ["cake"] },
+        { text: "Cinnamon Roll", pts: 8, alts: [] },
+        { text: "Bread Pudding", pts: 4, alts: ["donut", "smores"] }
+      ]},
+      { q: "Name something you see in the sky during the day.", a: [
+        { text: "Sun", pts: 40, alts: [] },
+        { text: "Clouds", pts: 32, alts: ["cloud"] },
+        { text: "Birds", pts: 14, alts: ["bird"] },
+        { text: "Airplanes", pts: 10, alts: ["plane", "planes", "jet"] },
+        { text: "Kites / Balloons", pts: 2, alts: ["kite", "balloon"] },
+        { text: "Rainbow", pts: 2, alts: [] }
+      ]},
+      { q: "Name a famous cartoon character.", a: [
+        { text: "Mickey Mouse", pts: 32, alts: ["mickey"] },
+        { text: "SpongeBob", pts: 24, alts: ["spongebob squarepants"] },
+        { text: "Bugs Bunny", pts: 16, alts: [] },
+        { text: "Scooby-Doo", pts: 12, alts: ["scooby"] },
+        { text: "Tom & Jerry", pts: 8, alts: ["tom", "jerry"] },
+        { text: "Homer Simpson", pts: 8, alts: ["bart", "simpsons", "garfield"] }
+      ]},
+      { q: "Name something people do at a gym.", a: [
+        { text: "Lift Weights", pts: 34, alts: ["weights", "lifting", "strength"] },
+        { text: "Run / Treadmill", pts: 30, alts: ["treadmill", "run", "running", "jog"] },
+        { text: "Bike / Spin", pts: 14, alts: ["bike", "cycling", "spin"] },
+        { text: "Stretch / Yoga", pts: 10, alts: ["yoga", "stretch", "pilates"] },
+        { text: "Swim", pts: 6, alts: ["pool"] },
+        { text: "Talk / Check Phone", pts: 6, alts: ["phone", "selfie", "people watch"] }
+      ]},
+      { q: "Name a flavor of jelly or jam.", a: [
+        { text: "Strawberry", pts: 40, alts: [] },
+        { text: "Grape", pts: 34, alts: [] },
+        { text: "Raspberry", pts: 12, alts: [] },
+        { text: "Blueberry", pts: 6, alts: [] },
+        { text: "Blackberry", pts: 4, alts: [] },
+        { text: "Peach / Orange", pts: 4, alts: ["peach", "orange", "apricot", "marmalade"] }
+      ]},
+      { q: "Name something people wear in the snow.", a: [
+        { text: "Winter Coat / Jacket", pts: 32, alts: ["coat", "jacket", "parka"] },
+        { text: "Boots", pts: 24, alts: ["snow boots"] },
+        { text: "Gloves / Mittens", pts: 18, alts: ["gloves", "mittens"] },
+        { text: "Hat / Beanie", pts: 14, alts: ["hat", "beanie"] },
+        { text: "Scarf", pts: 8, alts: [] },
+        { text: "Snow Pants", pts: 4, alts: ["sweater", "socks"] }
+      ]},
+      { q: "Name something you use to clean your house.", a: [
+        { text: "Vacuum", pts: 34, alts: ["vacuum cleaner"] },
+        { text: "Broom", pts: 22, alts: ["dustpan"] },
+        { text: "Mop", pts: 18, alts: ["swiffer"] },
+        { text: "Sponge / Rag", pts: 12, alts: ["sponge", "rag", "towel", "wipes"] },
+        { text: "Spray / Bleach", pts: 10, alts: ["bleach", "windex", "cleaner", "spray", "soap"] },
+        { text: "Duster", pts: 4, alts: [] }
+      ]},
+      { q: "Name something people do on New Year's Eve.", a: [
+        { text: "Watch Ball Drop", pts: 30, alts: ["ball drop", "times square", "countdown"] },
+        { text: "Drink Champagne", pts: 24, alts: ["drink", "champagne", "toast"] },
+        { text: "Party / Dance", pts: 20, alts: ["party", "dance", "friends"] },
+        { text: "Fireworks", pts: 12, alts: [] },
+        { text: "Kiss at Midnight", pts: 8, alts: ["kiss"] },
+        { text: "Go to Sleep", pts: 6, alts: ["sleep", "bed"] }
+      ]},
+      { q: "Name a popular snack for road trips.", a: [
+        { text: "Chips", pts: 34, alts: ["doritos", "potato chips", "pringles"] },
+        { text: "Trail Mix / Nuts", pts: 20, alts: ["trail mix", "nuts", "peanuts", "almonds"] },
+        { text: "Beef Jerky", pts: 18, alts: ["jerky"] },
+        { text: "Candy", pts: 12, alts: ["gummy bears", "chocolate", "m&ms"] },
+        { text: "Pretzels", pts: 10, alts: ["cheez-its", "crackers"] },
+        { text: "Fruit / Granola", pts: 6, alts: ["fruit", "granola", "apples", "sandwich"] }
+      ]},
+      { q: "Name something you find at a carnival or fair.", a: [
+        { text: "Ferris Wheel", pts: 34, alts: ["rides", "roller coaster"] },
+        { text: "Cotton Candy", pts: 26, alts: ["funnel cake", "popcorn"] },
+        { text: "Games / Prizes", pts: 18, alts: ["games", "prizes", "stuffed animals"] },
+        { text: "Clowns", pts: 10, alts: ["clown"] },
+        { text: "Corn Dogs", pts: 8, alts: ["food", "hot dog"] },
+        { text: "Animals / Petting Zoo", pts: 4, alts: ["animals", "petting zoo"] }
+      ]},
+      { q: "Name something people lose inside their house.", a: [
+        { text: "Keys", pts: 34, alts: ["car keys"] },
+        { text: "TV Remote", pts: 26, alts: ["remote", "clicker"] },
+        { text: "Phone", pts: 20, alts: ["cell phone"] },
+        { text: "Glasses", pts: 10, alts: ["sunglasses"] },
+        { text: "Wallet", pts: 6, alts: ["purse"] },
+        { text: "Socks / Shoes", pts: 4, alts: ["sock", "socks", "shoe", "shoes"] }
+      ]},
+      { q: "Name a kind of tree.", a: [
+        { text: "Oak", pts: 32, alts: ["oak tree"] },
+        { text: "Pine", pts: 28, alts: ["christmas tree", "evergreen"] },
+        { text: "Maple", pts: 16, alts: [] },
+        { text: "Palm", pts: 12, alts: ["palm tree"] },
+        { text: "Birch / Willow", pts: 7, alts: ["birch", "willow", "weeping willow"] },
+        { text: "Apple / Cherry", pts: 5, alts: ["apple", "cherry", "redwood"] }
+      ]},
+      { q: "Name something you put in a smoothie.", a: [
+        { text: "Banana", pts: 34, alts: ["bananas"] },
+        { text: "Strawberry", pts: 26, alts: ["strawberries", "berries"] },
+        { text: "Yogurt", pts: 16, alts: ["greek yogurt"] },
+        { text: "Ice", pts: 10, alts: [] },
+        { text: "Milk / Juice", pts: 8, alts: ["milk", "almond milk", "juice"] },
+        { text: "Spinach / Protein", pts: 6, alts: ["spinach", "protein", "peanut butter", "mango"] }
+      ]},
+      { q: "Name something people dread doing in the summer.", a: [
+        { text: "Mowing the Lawn", pts: 36, alts: ["lawn", "yard work", "weeding"] },
+        { text: "Paying Electric Bill", pts: 20, alts: ["bills", "ac bill"] },
+        { text: "Working Outside", pts: 16, alts: ["sweating", "heat"] },
+        { text: "Bug Bites", pts: 12, alts: ["mosquitoes", "bugs"] },
+        { text: "Sunburn", pts: 10, alts: [] },
+        { text: "Traffic / Construction", pts: 6, alts: ["traffic", "cleaning"] }
+      ]},
+      { q: "Name something that is usually white.", a: [
+        { text: "Snow", pts: 38, alts: [] },
+        { text: "Clouds", pts: 24, alts: ["cloud"] },
+        { text: "Milk", pts: 16, alts: [] },
+        { text: "Paper", pts: 10, alts: [] },
+        { text: "Teeth", pts: 7, alts: ["tooth"] },
+        { text: "Wedding Dress", pts: 5, alts: ["rice", "egg", "sugar"] }
+      ]},
+      { q: "Name a common excuse for not exercising.", a: [
+        { text: "Too Tired", pts: 36, alts: ["tired", "sleepy", "no energy"] },
+        { text: "No Time / Too Busy", pts: 32, alts: ["busy", "no time", "time", "work"] },
+        { text: "Sore / Injured", pts: 12, alts: ["sore", "hurt", "injury", "sick"] },
+        { text: "Bad Weather", pts: 8, alts: ["weather", "rain", "cold", "hot"] },
+        { text: "Lazy", pts: 8, alts: ["dont feel like it", "unmotivated"] },
+        { text: "Too Expensive", pts: 4, alts: ["money", "cost", "gym"] }
+      ]},
+      { q: "Name something you see in a bowling alley.", a: [
+        { text: "Bowling Balls", pts: 34, alts: ["ball", "balls"] },
+        { text: "Pins", pts: 28, alts: ["bowling pins"] },
+        { text: "Lanes", pts: 14, alts: ["alley"] },
+        { text: "Bowling Shoes", pts: 12, alts: ["shoes"] },
+        { text: "Score Screen", pts: 7, alts: ["tv", "screen", "arcade"] },
+        { text: "Pizza / Beer", pts: 5, alts: ["food", "drinks", "beer", "pizza"] }
+      ]},
+      { q: "Name a type of flower people buy as a gift.", a: [
+        { text: "Roses", pts: 52, alts: ["rose", "red roses"] },
+        { text: "Tulips", pts: 16, alts: ["tulip"] },
+        { text: "Lilies", pts: 12, alts: ["lily"] },
+        { text: "Sunflowers", pts: 8, alts: ["sunflower"] },
+        { text: "Daisies", pts: 7, alts: ["daisy"] },
+        { text: "Carnations / Orchids", pts: 5, alts: ["carnation", "orchid", "orchids"] }
+      ]},
+      { q: "Name something that people dip into ranch dressing.", a: [
+        { text: "Carrots / Veggies", pts: 36, alts: ["carrots", "celery", "vegetables", "broccoli"] },
+        { text: "Chicken Wings", pts: 26, alts: ["wings", "chicken", "nuggets", "tenders"] },
+        { text: "Pizza", pts: 18, alts: [] },
+        { text: "French Fries", pts: 10, alts: ["fries"] },
+        { text: "Salad", pts: 6, alts: [] },
+        { text: "Chips / Breadsticks", pts: 4, alts: ["chips", "breadsticks"] }
+      ]},
+      { q: "Name a classic fairy tale.", a: [
+        { text: "Cinderella", pts: 36, alts: [] },
+        { text: "Snow White", pts: 20, alts: [] },
+        { text: "Three Little Pigs", pts: 14, alts: [] },
+        { text: "Little Red Riding Hood", pts: 12, alts: ["red riding hood"] },
+        { text: "Goldilocks", pts: 10, alts: ["three bears"] },
+        { text: "Sleeping Beauty", pts: 8, alts: ["rapunzel", "beauty and the beast"] }
+      ]},
+      { q: "Name something you see in a classroom.", a: [
+        { text: "Desks", pts: 32, alts: ["desk", "chairs", "tables"] },
+        { text: "Whiteboard / Chalkboard", pts: 26, alts: ["board", "whiteboard", "chalkboard"] },
+        { text: "Teacher", pts: 18, alts: [] },
+        { text: "Students", pts: 10, alts: ["kids"] },
+        { text: "Clock", pts: 8, alts: [] },
+        { text: "Books / Maps", pts: 6, alts: ["books", "map", "computer", "poster"] }
+      ]},
+      { q: "Name a popular breakfast drink.", a: [
+        { text: "Coffee", pts: 44, alts: [] },
+        { text: "Orange Juice", pts: 30, alts: ["oj", "juice"] },
+        { text: "Milk", pts: 12, alts: [] },
+        { text: "Tea", pts: 6, alts: [] },
+        { text: "Water", pts: 5, alts: [] },
+        { text: "Apple Juice", pts: 3, alts: ["smoothie", "hot chocolate"] }
+      ]},
+      { q: "Name something you put in a salad.", a: [
+        { text: "Lettuce / Greens", pts: 34, alts: ["lettuce", "spinach", "greens"] },
+        { text: "Tomatoes", pts: 24, alts: ["tomato"] },
+        { text: "Croutons", pts: 14, alts: [] },
+        { text: "Cheese", pts: 12, alts: ["feta", "parmesan"] },
+        { text: "Cucumbers", pts: 9, alts: ["cucumber"] },
+        { text: "Carrots / Dressing", pts: 7, alts: ["carrots", "dressing", "ranch", "bacon", "chicken"] }
+      ]},
+      { q: "Name a place you might go on a first date.", a: [
+        { text: "Dinner / Restaurant", pts: 42, alts: ["dinner", "restaurant", "eat"] },
+        { text: "Movies", pts: 26, alts: ["movie theater", "cinema"] },
+        { text: "Coffee Shop", pts: 16, alts: ["coffee", "cafe"] },
+        { text: "Bowling / Mini Golf", pts: 8, alts: ["bowling", "mini golf", "golf", "arcade"] },
+        { text: "Park / Walk", pts: 5, alts: ["park", "walk", "picnic"] },
+        { text: "Ice Cream", pts: 3, alts: ["bar", "museum"] }
+      ]},
+      { q: "Name something you'd be shocked to see your teacher doing at the grocery store.", a: [
+        { text: "Dancing in the Aisle", pts: 28, alts: ["dancing", "dance", "singing"] },
+        { text: "Buying Tons of Junk Food", pts: 22, alts: ["junk food", "candy", "chips", "snacks", "ice cream"] },
+        { text: "Wearing Pajamas", pts: 18, alts: ["pajamas", "pjs", "slippers", "robe"] },
+        { text: "Arguing / Yelling", pts: 13, alts: ["yelling", "arguing", "fighting", "complaining"] },
+        { text: "Eating Food Before Paying", pts: 10, alts: ["eating", "stealing", "grazing"] },
+        { text: "Crying", pts: 9, alts: ["sobbing", "breakdown"] }
+      ]},
+      { q: "Name something you might accidentally drop in the toilet and then seriously consider keeping.", a: [
+        { text: "Phone", pts: 44, alts: ["cellphone", "cell phone", "iphone", "smartphone"] },
+        { text: "Keys", pts: 19, alts: ["car keys", "house keys", "key"] },
+        { text: "Jewelry / Ring", pts: 14, alts: ["ring", "jewelry", "earring", "necklace", "watch"] },
+        { text: "AirPods / Earbuds", pts: 11, alts: ["airpods", "earbuds", "headphones"] },
+        { text: "Wallet / Cash", pts: 8, alts: ["wallet", "money", "cash", "credit card"] },
+        { text: "Glasses", pts: 4, alts: ["sunglasses", "eyeglasses"] }
+      ]},
+      { q: "Name a terrible place to get caught in a rainstorm wearing a white shirt.", a: [
+        { text: "School", pts: 34, alts: ["class", "classroom", "hallway"] },
+        { text: "Job Interview", pts: 22, alts: ["work", "office", "meeting", "interview"] },
+        { text: "A First Date", pts: 16, alts: ["date", "restaurant", "dinner"] },
+        { text: "Wedding / Church", pts: 12, alts: ["wedding", "church", "funeral", "service"] },
+        { text: "Family Reunion", pts: 9, alts: ["family", "party", "photos"] },
+        { text: "Mall / Public Transit", pts: 7, alts: ["mall", "bus", "subway", "train"] }
+      ]},
+      { q: "Name something people pretend to understand even though they have no clue.", a: [
+        { text: "Taxes", pts: 29, alts: ["doing taxes", "irs", "accounting"] },
+        { text: "Crypto / Stock Market", pts: 21, alts: ["stocks", "stock market", "crypto", "bitcoin", "investing"] },
+        { text: "Car Engines / Repairs", pts: 16, alts: ["cars", "car engine", "mechanic", "engine"] },
+        { text: "Terms & Conditions", pts: 14, alts: ["fine print", "contracts", "terms of service", "agreement"] },
+        { text: "Modern Art", pts: 11, alts: ["art", "paintings", "museum"] },
+        { text: "Science / Math Class", pts: 9, alts: ["math", "physics", "algebra", "calculus", "science"] }
+      ]},
+      { q: "Name a food you'd never eat even if someone offered you $1,000.", a: [
+        { text: "Bugs / Insects", pts: 31, alts: ["bugs", "insects", "cockroach", "worms", "spider"] },
+        { text: "Escargot / Snails", pts: 20, alts: ["snails", "escargot", "slugs"] },
+        { text: "Raw Octopus / Squid", pts: 15, alts: ["octopus", "squid", "calamari", "live octopus"] },
+        { text: "Liver / Organ Meat", pts: 13, alts: ["liver", "brain", "tongue", "intestines", "gizzards"] },
+        { text: "Moldy / Expired Food", pts: 11, alts: ["mold", "rotten", "expired", "spoiled"] },
+        { text: "Extremely Spicy Pepper", pts: 10, alts: ["carolina reaper", "ghost pepper", "spicy"] }
+      ]},
+      { q: "Name something your dog would say if it could talk for five seconds.", a: [
+        { text: "Feed Me / Give Treats", pts: 38, alts: ["food", "treats", "feed me", "hungry", "snacks"] },
+        { text: "I Love You", pts: 21, alts: ["love you", "youre my best friend"] },
+        { text: "Take Me for a Walk", pts: 16, alts: ["walk", "outside", "park", "go outside"] },
+        { text: "Who Is That at the Door?", pts: 11, alts: ["mailman", "door", "intruder", "squirrel"] },
+        { text: "Stop Leaving Me Alone", pts: 8, alts: ["dont leave", "stay home", "where are you going"] },
+        { text: "Let's Play Fetch", pts: 6, alts: ["ball", "play", "fetch", "throw it"] }
+      ]},
+      { q: "Name the worst possible gift to get from a crush.", a: [
+        { text: "Deodorant / Soap", pts: 32, alts: ["deodorant", "soap", "shampoo", "perfume", "mouthwash"] },
+        { text: "Toothbrush / Floss", pts: 21, alts: ["toothbrush", "toothpaste", "floss", "mints"] },
+        { text: "Nothing / Empty Box", pts: 16, alts: ["nothing", "empty box", "card only"] },
+        { text: "Self-Help / Diet Book", pts: 12, alts: ["book", "diet book", "gym membership"] },
+        { text: "Regifted / Broken Junk", pts: 10, alts: ["broken", "used", "trash", "regift"] },
+        { text: "Socks / Underwear", pts: 9, alts: ["socks", "underwear"] }
+      ]},
+      { q: "Name something you do when you walk into a spiderweb.", a: [
+        { text: "Flail Arms / Karate Chop", pts: 39, alts: ["flail", "karate", "kung fu", "wave arms", "slap yourself", "dance"] },
+        { text: "Scream / Freak Out", pts: 27, alts: ["scream", "yell", "freak out", "panic"] },
+        { text: "Wipe Face / Hair", pts: 15, alts: ["wipe face", "brush hair", "scratch", "wipe off"] },
+        { text: "Run Away", pts: 10, alts: ["run", "jump back", "sprint"] },
+        { text: "Take a Shower", pts: 5, alts: ["shower", "wash"] },
+        { text: "Check Clothes for Spiders", pts: 4, alts: ["check clothes", "strip", "shake"] }
+      ]},
+      { q: "Name a sound you definitely don't want to hear in the middle of the night.", a: [
+        { text: "Glass Breaking", pts: 30, alts: ["broken glass", "window breaking", "crash"] },
+        { text: "Footsteps / Creaking", pts: 24, alts: ["footsteps", "steps", "walking", "creaking", "stairs"] },
+        { text: "Child Laughing / Whispering", pts: 18, alts: ["laughing", "whispering", "giggling", "voice", "crying"] },
+        { text: "Scratching at the Door", pts: 13, alts: ["scratching", "knocking", "tapping", "banging"] },
+        { text: "Dog Vomiting / Coughing", pts: 9, alts: ["dog", "cat", "puking", "vomiting", "retching"] },
+        { text: "Smoke Alarm / Siren", pts: 6, alts: ["alarm", "siren", "beep", "smoke detector"] }
+      ]},
+      { q: "Name something people lie about on a first date.", a: [
+        { text: "Their Height", pts: 26, alts: ["height", "how tall"] },
+        { text: "Their Job / Income", pts: 22, alts: ["money", "job", "salary", "income", "rich"] },
+        { text: "Their Age", pts: 18, alts: ["age", "how old"] },
+        { text: "Hobbies / Interests", pts: 14, alts: ["hobbies", "interests", "music", "working out", "gym"] },
+        { text: "Past Relationships / Exes", pts: 11, alts: ["ex", "exes", "dating history", "past"] },
+        { text: "Cooking Skills", pts: 9, alts: ["cooking", "cleanliness", "habits"] }
+      ]},
+      { q: "Name a reason you might suddenly pretend to be on a phone call.", a: [
+        { text: "Avoid Someone You Know", pts: 35, alts: ["avoid someone", "ex", "awkward", "ignore someone", "coworker"] },
+        { text: "Skip Salespeople / Kiosks", pts: 23, alts: ["salesperson", "mall kiosk", "solicitor", "telemarketer", "charity"] },
+        { text: "Feel Safer Walking Alone", pts: 18, alts: ["safety", "scared", "walking alone", "night", "creepy person"] },
+        { text: "Escape a Boring Conversation", pts: 13, alts: ["boring conversation", "leave", "escape", "get out"] },
+        { text: "Look Busy / Not Awkward", pts: 7, alts: ["look busy", "awkward silence", "standing alone"] },
+        { text: "Avoid Making Eye Contact", pts: 4, alts: ["eye contact", "shy"] }
+      ]},
+      { q: "Name something you'd be embarrassed to have in your search history.", a: [
+        { text: "Weird Medical Symptoms", pts: 30, alts: ["medical", "symptoms", "rash", "webmd", "health", "weird bump"] },
+        { text: "Simple Spelling / Math", pts: 24, alts: ["spelling", "how to spell", "basic math", "definition"] },
+        { text: "How to Do Basic Adult Tasks", pts: 16, alts: ["how to boil water", "how to cook", "laundry", "basic task"] },
+        { text: "Stalking an Ex / Crush", pts: 13, alts: ["ex", "crush", "stalking", "instagram", "facebook"] },
+        { text: "Cringy / Embarrassing Songs", pts: 10, alts: ["music", "songs", "lyrics", "taylor swift", "baby shark"] },
+        { text: "Weird Conspiracy Theories", pts: 7, alts: ["aliens", "conspiracy", "ghosts", "ufo"] }
+      ]},
+      { q: "Name a weird habit people do when they think nobody is watching.", a: [
+        { text: "Pick Their Nose", pts: 38, alts: ["nose", "picking nose", "booger"] },
+        { text: "Talk / Sing to Themselves", pts: 24, alts: ["talking to self", "singing", "talk to yourself", "mirror"] },
+        { text: "Dance Goofily", pts: 14, alts: ["dancing", "dance", "air guitar"] },
+        { text: "Smell Their Clothes / Armpits", pts: 11, alts: ["smell", "sniff", "armpit", "clothes"] },
+        { text: "Pass Gas / Burp Loudly", pts: 8, alts: ["fart", "burp", "gas"] },
+        { text: "Make Funny Faces in Mirror", pts: 5, alts: ["funny faces", "mirror", "flexing"] }
+      ]},
+      { q: "Name something that immediately ruins a movie night.", a: [
+        { text: "Someone Talking / Asking Questions", pts: 31, alts: ["talking", "questions", "loud", "spoilers"] },
+        { text: "Phone Screen / Texting", pts: 21, alts: ["phone", "texting", "brightness", "scrolling"] },
+        { text: "Wi-Fi / Buffering", pts: 18, alts: ["buffering", "wifi", "internet", "freezing", "lag"] },
+        { text: "Falling Asleep", pts: 12, alts: ["sleeping", "snoring", "nap"] },
+        { text: "No Snacks / Burnt Popcorn", pts: 10, alts: ["burnt popcorn", "no popcorn", "no snacks", "food"] },
+        { text: "Power Outage", pts: 8, alts: ["power out", "electricity", "blackout"] }
+      ]},
+      { q: "Name a place where you really shouldn't fall asleep.", a: [
+        { text: "While Driving", pts: 36, alts: ["car", "driving", "wheel", "traffic"] },
+        { text: "In Class / School", pts: 21, alts: ["class", "school", "lecture", "test", "exam"] },
+        { text: "Work Meeting", pts: 16, alts: ["meeting", "work", "office", "desk"] },
+        { text: "Church / Sermon", pts: 11, alts: ["church", "service", "funeral", "wedding"] },
+        { text: "On a First Date", pts: 9, alts: ["date", "restaurant", "dinner"] },
+        { text: "Dentist Chair / Haircut", pts: 7, alts: ["dentist", "barber", "haircut", "bathtub"] }
+      ]},
+      { q: "Name something you'd grab first if your house was haunted.", a: [
+        { text: "Phone / Call for Help", pts: 30, alts: ["phone", "cellphone", "keys", "wallet"] },
+        { text: "Pets / Family", pts: 24, alts: ["dog", "cat", "pet", "kids", "family", "baby"] },
+        { text: "Bible / Cross / Holy Water", pts: 18, alts: ["bible", "cross", "crucifix", "holy water", "sage"] },
+        { text: "Weapon / Baseball Bat", pts: 13, alts: ["bat", "baseball bat", "frying pan", "broom", "knife"] },
+        { text: "Flashlight", pts: 9, alts: ["light", "lamp", "candle"] },
+        { text: "Shoes / Jacket", pts: 6, alts: ["shoes", "clothes", "coat"] }
+      ]},
+      { q: "Name a bad thing to say right after someone hands you a baby.", a: [
+        { text: "It's Ugly / Looks Weird", pts: 32, alts: ["ugly", "weird", "alien", "funny looking", "cute?"] },
+        { text: "It Smells / Needs a Change", pts: 22, alts: ["stinks", "smells", "poop", "diaper", "gross"] },
+        { text: "I Might Drop It / Take It Back", pts: 19, alts: ["drop", "take it back", "heavy", "dont want it"] },
+        { text: "I'm Sick / Have a Cold", pts: 12, alts: ["sick", "cold", "flu", "contagious", "cough"] },
+        { text: "Who Does It Look Like? (Not You)", pts: 9, alts: ["looks like", "mailman", "not yours"] },
+        { text: "Why Is It Crying?", pts: 6, alts: ["crying", "loud", "annoying", "screaming"] }
+      ]},
+      { q: "Name something that tastes way worse after brushing your teeth.", a: [
+        { text: "Orange Juice", pts: 58, alts: ["oj", "orange", "citrus", "juice"] },
+        { text: "Coffee", pts: 14, alts: ["espresso", "latte"] },
+        { text: "Apple / Fruit", pts: 10, alts: ["apple", "lemon", "grapefruit", "fruit"] },
+        { text: "Soda / Pop", pts: 8, alts: ["soda", "coke", "pepsi", "pop"] },
+        { text: "Chocolate / Candy", pts: 6, alts: ["chocolate", "candy", "sugar"] },
+        { text: "Milk", pts: 4, alts: ["water"] }
+      ]},
+      { q: "Name a chore you'd pay your sibling to do.", a: [
+        { text: "Clean the Bathroom / Toilet", pts: 33, alts: ["bathroom", "toilet", "shower"] },
+        { text: "Wash the Dishes", pts: 24, alts: ["dishes", "dishwasher", "kitchen"] },
+        { text: "Clean My Room", pts: 18, alts: ["room", "bedroom", "closet"] },
+        { text: "Do the Laundry", pts: 11, alts: ["laundry", "clothes", "folding"] },
+        { text: "Take Out the Trash", pts: 8, alts: ["trash", "garbage"] },
+        { text: "Mow the Lawn / Yard Work", pts: 6, alts: ["lawn", "yard", "mow", "vacuum", "cat litter"] }
+      ]},
+      { q: "Name something that always disappears when you need it most.", a: [
+        { text: "Keys", pts: 28, alts: ["car keys", "house keys"] },
+        { text: "Phone Charger", pts: 22, alts: ["charger", "cord", "cable"] },
+        { text: "TV Remote", pts: 16, alts: ["remote", "clicker"] },
+        { text: "Scissors / Tape / Pen", pts: 14, alts: ["scissors", "tape", "pen", "nail clippers"] },
+        { text: "Matching Sock", pts: 11, alts: ["sock", "socks"] },
+        { text: "Wallet / Glasses", pts: 9, alts: ["wallet", "glasses", "sunglasses", "hair tie"] }
+      ]},
+      { q: "Name a weird thing to put on a pizza that would start a fight.", a: [
+        { text: "Pineapple", pts: 34, alts: ["hawaiian"] },
+        { text: "Anchovies / Fish", pts: 22, alts: ["anchovies", "fish", "tuna", "sardines"] },
+        { text: "Banana / Fruit", pts: 15, alts: ["banana", "strawberry", "apple", "kiwi", "fruit"] },
+        { text: "Broccoli / Peas", pts: 12, alts: ["broccoli", "peas", "lettuce", "pickles"] },
+        { text: "Chocolate / Candy", pts: 10, alts: ["chocolate", "candy", "gummy bears", "ice cream"] },
+        { text: "Mayonnaise / Ketchup", pts: 7, alts: ["mayo", "mayonnaise", "ketchup", "mustard"] }
+      ]},
+      { q: "Name something you'd do if you accidentally waved back at someone waving behind you.", a: [
+        { text: "Smooth Hair / Scratch Head", pts: 36, alts: ["hair", "scratch head", "fix hair", "touch face"] },
+        { text: "Pretend to Stretch", pts: 24, alts: ["stretch", "reach", "yawn"] },
+        { text: "Keep Walking Faster", pts: 16, alts: ["walk away", "run", "leave", "ignore"] },
+        { text: "Laugh It Off", pts: 11, alts: ["laugh", "smile", "blush"] },
+        { text: "Check Your Phone", pts: 8, alts: ["phone", "look down"] },
+        { text: "Wave at Someone Else", pts: 5, alts: ["wave", "pretend"] }
+      ]},
+      { q: "Name a terrible thing to forget right before a big presentation.", a: [
+        { text: "Your Notes / Script", pts: 31, alts: ["notes", "script", "flashcards", "paper"] },
+        { text: "Your Laptop / USB Drive", pts: 24, alts: ["laptop", "usb", "slides", "powerpoint", "charger"] },
+        { text: "What Your Topic Is", pts: 16, alts: ["topic", "speech", "lines", "words"] },
+        { text: "To Zip Your Pants", pts: 12, alts: ["zipper", "pants", "clothes", "fly"] },
+        { text: "To Mute Notifications", pts: 10, alts: ["phone", "mute", "notifications", "alarm"] },
+        { text: "Water", pts: 7, alts: ["glasses", "coffee"] }
+      ]},
+      { q: "Name something you'd find in a teenager's bedroom that shouldn't be there.", a: [
+        { text: "Dirty Dishes / Old Cups", pts: 38, alts: ["dishes", "plates", "bowls", "cups", "mugs"] },
+        { text: "Half-Eaten / Moldy Food", pts: 24, alts: ["food", "pizza", "wrappers", "trash", "snacks"] },
+        { text: "Piles of Dirty Laundry", pts: 16, alts: ["clothes", "laundry", "socks"] },
+        { text: "Someone Else's Hoodie", pts: 10, alts: ["hoodie", "jacket", "borrowed"] },
+        { text: "Empty Soda Cans / Bottles", pts: 7, alts: ["cans", "bottles", "water bottles", "soda"] },
+        { text: "Missing Household Items", pts: 5, alts: ["remote", "scissors", "towels", "charger"] }
+      ]},
+      { q: "Name a silly thing people do when their food arrives at a restaurant.", a: [
+        { text: "Take a Picture of It", pts: 42, alts: ["photo", "picture", "instagram", "snapchat", "phone"] },
+        { text: "Touch the Hot Plate Anyway", pts: 21, alts: ["touch plate", "hot plate", "burn hand"] },
+        { text: "Do a Happy Dance", pts: 14, alts: ["dance", "clap", "rub hands"] },
+        { text: "Smell It Deeply", pts: 10, alts: ["smell", "sniff"] },
+        { text: "Steal a Fry Immediately", pts: 8, alts: ["fry", "fries", "taste", "bite"] },
+        { text: "Stare at Everyone Else's Plate", pts: 5, alts: ["look", "jealous", "trade"] }
+      ]},
+      { q: "Name something you'd be terrified to find under your bed.", a: [
+        { text: "A Monster / Person", pts: 34, alts: ["monster", "person", "intruder", "ghost", "clown", "stranger"] },
+        { text: "Giant Spider / Snake", pts: 28, alts: ["spider", "snake", "bugs", "rat", "mouse", "cockroach"] },
+        { text: "Moldy Food / Trash", pts: 14, alts: ["food", "mold", "trash", "dishes"] },
+        { text: "Someone's Lost Pet", pts: 10, alts: ["cat", "dog", "animal", "raccoon"] },
+        { text: "A Missing Homework Assignment", pts: 8, alts: ["homework", "bills", "test"] },
+        { text: "A Weird Doll", pts: 6, alts: ["doll", "toy"] }
+      ]},
+      { q: "Name a reason someone would suddenly sprint across a parking lot.", a: [
+        { text: "It's Pouring Rain", pts: 30, alts: ["rain", "raining", "storm", "hail"] },
+        { text: "Chased by a Bird / Bug", pts: 22, alts: ["bird", "bee", "wasp", "dog", "goose", "squirrel"] },
+        { text: "About to Miss a Bus / Ride", pts: 18, alts: ["bus", "uber", "ride", "late", "store closing"] },
+        { text: "Forgot Their Phone / Wallet", pts: 12, alts: ["phone", "wallet", "keys", "left door open"] },
+        { text: "Needs the Bathroom", pts: 11, alts: ["bathroom", "toilet", "pee"] },
+        { text: "Runaway Shopping Cart", pts: 7, alts: ["cart", "shopping cart", "car rolling"] }
+      ]},
+      { q: "Name something that instantly makes you feel old.", a: [
+        { text: "Back / Knee Pain", pts: 34, alts: ["back pain", "knee", "joints", "sore", "hurting", "cracking"] },
+        { text: "Not Knowing New Slang", pts: 22, alts: ["slang", "tiktok", "gen alpha", "kids", "music"] },
+        { text: "Loving Grocery Shopping / Naps", pts: 18, alts: ["naps", "sleep", "early bed", "grocery"] },
+        { text: "Making Noises Standing Up", pts: 12, alts: ["groan", "grunt", "noises", "standing up"] },
+        { text: "Gray Hair / Wrinkles", pts: 8, alts: ["gray hair", "wrinkles", "bald"] },
+        { text: "Saying 'Back in My Day'", pts: 6, alts: ["weather", "prices", "expensive"] }
+      ]},
+      { q: "Name a weird place to keep extra snacks hidden.", a: [
+        { text: "Under the Bed / Mattress", pts: 30, alts: ["under bed", "mattress", "pillow", "bed"] },
+        { text: "Inside the Closet / Dresser", pts: 24, alts: ["closet", "dresser", "drawer", "sock drawer", "shoes"] },
+        { text: "In the Car / Glove Box", pts: 18, alts: ["car", "glove box", "trunk", "console"] },
+        { text: "Behind Healthy Food in Fridge", pts: 12, alts: ["fridge", "vegetables", "freezer", "bag of peas"] },
+        { text: "In a Backpack / Purse", pts: 9, alts: ["backpack", "bag", "purse", "locker"] },
+        { text: "In the Bathroom Cabinet", pts: 7, alts: ["bathroom", "desk", "office"] }
+      ]},
+      { q: "Name something a GPS voice would say if it was brutally honest.", a: [
+        { text: "You Missed the Turn, Idiot", pts: 34, alts: ["missed turn", "turn around", "wrong way", "u turn"] },
+        { text: "Just Go Wherever You Want", pts: 22, alts: ["ignore me", "why ask me", "whatever", "give up"] },
+        { text: "You're Going to Be Late", pts: 18, alts: ["late", "traffic", "speed up", "hurry"] },
+        { text: "Stop Speeding / Slow Down", pts: 11, alts: ["speeding", "slow down", "cop", "brake"] },
+        { text: "How Do You Even Have a License?", pts: 9, alts: ["bad driver", "license", "driving"] },
+        { text: "Watch Out for That Pothole", pts: 6, alts: ["pothole", "curb", "park"] }
+      ]},
+      { q: "Name something people buy with good intentions and never use.", a: [
+        { text: "Gym Membership / Weights", pts: 38, alts: ["gym", "treadmill", "weights", "exercise", "workout"] },
+        { text: "Fancy Kitchen Gadget", pts: 20, alts: ["blender", "juicer", "air fryer", "kitchen"] },
+        { text: "Healthy Vegetables", pts: 15, alts: ["salad", "vegetables", "produce", "fruit", "spinach"] },
+        { text: "Books / Planners / Journals", pts: 12, alts: ["book", "books", "planner", "journal", "notebook"] },
+        { text: "Clothes with Tags Still On", pts: 9, alts: ["clothes", "shoes", "dress", "jeans"] },
+        { text: "Musical Instrument / Craft Kit", pts: 6, alts: ["guitar", "craft", "hobby", "board game"] }
+      ]}
+    ];
+
+    // =========================================================================
+    // 2. GAME STATE
+    // =========================================================================
+    let state = {
+      teamNames: ['TEAM 1', 'TEAM 2'],
+      scores: [0, 0],
+      usedIndices: [],
+      currentQIndex: -1,
+      currentQ: null,
+      revealed: [],           // boolean array matching answers
+      roundPot: 0,
+      roundNumber: 1,
+      phase: 'FACEOFF',       // 'FACEOFF' | 'PLAY_PASS' | 'MAIN' | 'STEAL' | 'ROUND_OVER'
+      faceoffTurns: [null, null], // stores { rank, pts, hit } for team 0 & 1
+      activeTeam: 0,          // 0 or 1
+      controllingTeam: 0,     // 0 or 1
+      strikes: 0,
+      muted: false
+    };
+
+    // =========================================================================
+    // 3. WEB AUDIO API SOUND EFFECTS (No External Files!)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (state.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'ding') {
+        // Bright classic bell ding
+        [880, 1318.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.22, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5 + i * 0.08);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + 0.65);
+        });
+      } else if (type === 'strike') {
+        // Classic punchy, brassy TV game-show "BZZZZZT!" strike buzzer (~0.65s)
+        const duration = 0.65;
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, now);
+        masterGain.gain.linearRampToValueAtTime(0.38, now + 0.015); // crisp attack
+        masterGain.gain.setValueAtTime(0.36, now + duration - 0.12);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration); // quick release
+
+        // Warm lowpass filter to shape the harshness into a thick brassy buzz
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(650, now + duration);
+        filter.Q.setValueAtTime(3.0, now);
+
+        // Soft clipping waveshaper for extra punch and grit
+        const shaper = ctx.createWaveShaper();
+        const curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const x = (i * 2) / 256 - 1;
+          curve[i] = Math.tanh(x * 2.5);
+        }
+        shaper.curve = curve;
+        shaper.oversample = '2x';
+
+        // Layered oscillators: two slightly detuned sawtooth waves + a low square wave
+        const oscDefs = [
+          { type: 'sawtooth', freq: 112, detune: -12, gain: 0.45 },
+          { type: 'sawtooth', freq: 114.5, detune: 14, gain: 0.45 },
+          { type: 'square', freq: 56, detune: 0, gain: 0.30 } // sub-octave punch
+        ];
+
+        filter.connect(shaper);
+        shaper.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        oscDefs.forEach(def => {
+          const osc = ctx.createOscillator();
+          const oscGain = ctx.createGain();
+          osc.type = def.type;
+          osc.frequency.setValueAtTime(def.freq, now);
+          osc.frequency.linearRampToValueAtTime(def.freq * 0.96, now + duration); // slight droop
+          osc.detune.setValueAtTime(def.detune, now);
+          oscGain.gain.setValueAtTime(def.gain, now);
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        });
+      } else if (type === 'fanfare') {
+        // Happy round win triad
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.18, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.5);
+        });
+      }
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      document.getElementById('muteBtn').textContent = state.muted ? '🔇' : '🔊';
+    }
+
+    // =========================================================================
+    // 4. STRICT & ACCURATE ANSWER MATCHING ENGINE
+    //    Ensures what was actually said/typed strictly matches the board answer
+    // =========================================================================
+    const FILLER_WORDS = new Set(['a','an','the','uh','um','like','my','your','is','it','its','to','of','in','on','for','some','i','think','maybe','probably','answer','would','be','say']);
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s']/g, ' ')
+        .replace(/'s\b/g, '')
+        .replace(/'/g, '')
+        .split(/\s+/)
+        .filter(w => w.length > 0 && !FILLER_WORDS.has(w))
+        .map(w => {
+          // Simple safe singularization
+          if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
+          if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
+          return w;
+        })
+        .join(' ')
+        .trim();
+    }
+
+    /**
+     * Strictly matches raw input against unrevealed board answers.
+     * Returns the index of the matched answer, or -1 if no strict match.
+     */
+    function findStrictMatch(rawInput) {
+      const cleaned = normalizeText(rawInput);
+      if (!cleaned) return -1;
+
+      const inputTokens = cleaned.split(' ');
+
+      for (let i = 0; i < state.currentQ.a.length; i++) {
+        if (state.revealed[i]) continue; // Already on the board
+        const item = state.currentQ.a[i];
+
+        // Build exact candidate phrases from display text (split by '/') + alts
+        const candidates = [
+          ...item.text.split('/').map(s => s.trim()),
+          ...(item.alts || [])
+        ].map(normalizeText).filter(Boolean);
+
+        // 1. Exact phrase match
+        if (candidates.includes(cleaned)) return i;
+
+        // 2. Exact whole-word containment for multi-word input containing a candidate
+        //    e.g., "brush my teeth" -> "brush teeth" (matches "Brush Teeth")
+        for (const cand of candidates) {
+          const candTokens = cand.split(' ');
+          // All tokens of candidate must be present in input AND input shouldn't be wildly unrelated
+          if (candTokens.every(t => inputTokens.includes(t))) {
+            return i;
+          }
+          // Or if user said a single clear word that is >= 4 chars and equals a candidate word
+          if (inputTokens.length === 1 && inputTokens[0].length >= 4 && candTokens.includes(inputTokens[0])) {
+            return i;
+          }
+        }
+      }
+      return -1;
+    }
+
+    // =========================================================================
+    // 5. ROUND & QUESTION MANAGEMENT
+    // =========================================================================
+    function loadNextQuestion() {
+      if (state.usedIndices.length >= QUESTIONS.length) {
+        state.usedIndices = [];
+        setFeedback('All 105+ questions played! Reshuffling fresh deck...', 'text-yellow-300');
+      }
+
+      // Pick random unused question
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * QUESTIONS.length);
+      } while (state.usedIndices.includes(idx));
+
+      state.usedIndices.push(idx);
+      state.currentQIndex = idx;
+      state.currentQ = QUESTIONS[idx];
+      state.revealed = new Array(state.currentQ.a.length).fill(false);
+      state.roundPot = 0;
+      state.strikes = 0;
+      state.phase = 'FACEOFF';
+      state.faceoffTurns = [null, null];
+      state.activeTeam = (state.roundNumber - 1) % 2; // Alternate who starts Face-Off
+
+      document.getElementById('questionText').textContent = state.currentQ.q;
+      document.getElementById('questionMeta').textContent =
+        `Round ${state.roundNumber} • Q ${state.usedIndices.length}/${QUESTIONS.length}`;
+      document.getElementById('usedCountText').textContent = state.usedIndices.length;
+      document.getElementById('totalCountText').textContent = QUESTIONS.length;
+
+      hideActionPrompt();
+      renderBoard();
+      renderHUD();
+      setFeedback(`FACE-OFF: ${state.teamNames[state.activeTeam]} goes first! Speak or type an answer.`, 'text-yellow-200');
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('answerBoard');
+      board.innerHTML = '';
+
+      const answers = state.currentQ.a;
+      // Always render 8 slots in classic 2-column layout (4 rows x 2 cols)
+      for (let slot = 0; slot < 8; slot++) {
+        // Classic order: Left column 1-4 (indices 0..3), Right column 5-8 (indices 4..7)
+        const row = slot % 4;
+        const col = Math.floor(slot / 4);
+        const idx = col * 4 + row;
+
+        const cell = document.createElement('div');
+        cell.className = 'flip-card min-h-0';
+        cell.style.gridRow = `${row + 1}`;
+        cell.style.gridColumn = `${col + 1}`;
+
+        if (idx < answers.length) {
+          const item = answers[idx];
+          const isRev = state.revealed[idx];
+          if (isRev) cell.classList.add('revealed');
+
+          cell.innerHTML = `
+            <div class="flip-card-inner" onclick="hostToggleReveal(${idx})">
+              <div class="flip-face flip-front">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-950/80 border-2 border-yellow-400/80 flex items-center justify-center font-display text-sm sm:text-base font-bold text-yellow-300 shadow">
+                  ${idx + 1}
+                </div>
+              </div>
+              <div class="flip-face flip-back px-2.5 sm:px-3.5">
+                <span class="font-display text-xs sm:text-base md:text-lg font-bold uppercase tracking-wide truncate pr-2">
+                  ${item.text}
+                </span>
+                <span class="font-display text-sm sm:text-lg md:text-xl font-black bg-blue-950 text-yellow-300 px-2 py-0.5 rounded-md shadow-inner shrink-0">
+                  ${item.pts}
+                </span>
+              </div>
+            </div>
+          `;
+        } else {
+          // Empty decorative slot for 5-7 answer questions
+          cell.innerHTML = `
+            <div class="w-full h-full rounded-lg bg-slate-900/40 border border-blue-500/20"></div>
+          `;
+        }
+        board.appendChild(cell);
+      }
+    }
+
+    function hostToggleReveal(idx) {
+      if (state.revealed[idx]) return;
+      state.revealed[idx] = true;
+      state.roundPot += state.currentQ.a[idx].pts;
+      playSound('ding');
+      renderBoard();
+      renderHUD();
+    }
+
+    function renderHUD() {
+      document.getElementById('team1Name').textContent = state.teamNames[0];
+      document.getElementById('team2Name').textContent = state.teamNames[1];
+      document.getElementById('team1Score').textContent = state.scores[0];
+      document.getElementById('team2Score').textContent = state.scores[1];
+      document.getElementById('roundPot').textContent = state.roundPot;
+
+      // Active Team highlight
+      const t1Box = document.getElementById('team1Box');
+      const t2Box = document.getElementById('team2Box');
+      const t1Badge = document.getElementById('team1Badge');
+      const t2Badge = document.getElementById('team2Badge');
+
+      t1Box.classList.toggle('active-team', state.activeTeam === 0 && state.phase !== 'ROUND_OVER');
+      t2Box.classList.toggle('active-team', state.activeTeam === 1 && state.phase !== 'ROUND_OVER');
+      t1Badge.classList.toggle('hidden', state.activeTeam !== 0 || state.phase === 'ROUND_OVER');
+      t2Badge.classList.toggle('hidden', state.activeTeam !== 1 || state.phase === 'ROUND_OVER');
+
+      // Phase pill
+      const pill = document.getElementById('phasePill');
+      if (state.phase === 'FACEOFF') pill.textContent = 'FACE-OFF';
+      else if (state.phase === 'PLAY_PASS') pill.textContent = 'PLAY / PASS';
+      else if (state.phase === 'MAIN') pill.textContent = 'PLAYING';
+      else if (state.phase === 'STEAL') pill.textContent = 'STEAL!';
+      else pill.textContent = 'ROUND OVER';
+
+      // Strikes display
+      const strikeEl = document.getElementById('strikeDisplay');
+      strikeEl.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const span = document.createElement('span');
+        span.className = `text-xs sm:text-sm font-black ${i < state.strikes ? 'text-red-500' : 'text-slate-600/50'}`;
+        span.textContent = '✖';
+        strikeEl.appendChild(span);
+      }
+    }
+
+    function setFeedback(msg, colorClass = 'text-blue-100') {
+      const bar = document.getElementById('feedbackBar');
+      bar.className = `h-[6.5vh] min-h-[26px] max-h-[34px] shrink-0 rounded-lg bg-slate-900/85 border border-white/15 px-3 flex items-center justify-center text-[11px] sm:text-xs font-semibold truncate ${colorClass}`;
+      bar.textContent = msg;
+    }
+
+    function showStrikeOverlay(count = 1) {
+      const overlay = document.getElementById('strikeOverlay');
+      const text = document.getElementById('strikeOverlayText');
+      text.textContent = '✖'.repeat(Math.min(count, 3));
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      // Re-trigger animation
+      text.classList.remove('strike-pop');
+      void text.offsetWidth;
+      text.classList.add('strike-pop');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }, 1150);
+    }
+
+    // =========================================================================
+    // 6. CORE ANSWER SUBMISSION LOGIC (FACE-OFF -> MAIN -> STEAL -> END)
+    // =========================================================================
+    function handleTextSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('answerInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      submitAnswer(val);
+    }
+
+    function submitAnswer(rawAnswer) {
+      if (state.phase === 'PLAY_PASS' || state.phase === 'ROUND_OVER') return;
+
+      const matchIdx = findStrictMatch(rawAnswer);
+      const isHit = matchIdx !== -1;
+
+      if (isHit) {
+        const matched = state.currentQ.a[matchIdx];
+        state.revealed[matchIdx] = true;
+        state.roundPot += matched.pts;
+        playSound('ding');
+        setFeedback(`Heard: "${rawAnswer}" → Matched: "${matched.text}" (+${matched.pts})`, 'text-emerald-300');
+        renderBoard();
+      } else {
+        playSound('strike');
+        setFeedback(`Heard: "${rawAnswer}" — Not on the board!`, 'text-red-400');
+      }
+
+      // ---- PHASE: FACE-OFF ----
+      if (state.phase === 'FACEOFF') {
+        if (!isHit) showStrikeOverlay(1);
+        const t = state.activeTeam;
+        state.faceoffTurns[t] = {
+          hit: isHit,
+          rank: isHit ? matchIdx : 999,
+          pts: isHit ? state.currentQ.a[matchIdx].pts : 0
+        };
+
+        // If the first team got #1 answer, they immediately win Face-Off!
+        if (isHit && matchIdx === 0) {
+          finishFaceoff(t);
+          return;
+        }
+
+        const other = 1 - t;
+        if (state.faceoffTurns[other] === null) {
+          // Other team gets their Face-Off turn
+          state.activeTeam = other;
+          renderHUD();
+          setTimeout(() => {
+            setFeedback(`${isHit ? 'On the board!' : 'Miss!'} Now ${state.teamNames[other]}'s turn in the Face-Off!`, 'text-yellow-200');
+          }, 950);
+        } else {
+          // Both teams have gone -> decide winner
+          const r0 = state.faceoffTurns[0];
+          const r1 = state.faceoffTurns[1];
+          if (r0.hit && !r1.hit) finishFaceoff(0);
+          else if (!r0.hit && r1.hit) finishFaceoff(1);
+          else if (r0.hit && r1.hit) finishFaceoff(r0.rank < r1.rank ? 0 : 1);
+          else {
+            // Both missed -> reset Face-Off turns
+            state.faceoffTurns = [null, null];
+            state.activeTeam = 0;
+            renderHUD();
+            setTimeout(() => {
+              setFeedback(`Both missed! Try again — ${state.teamNames[0]}'s turn.`, 'text-yellow-200');
+            }, 950);
+          }
+        }
+        return;
+      }
+
+      // ---- PHASE: MAIN ROUND ----
+      if (state.phase === 'MAIN') {
+        if (isHit) {
+          renderHUD();
+          if (state.revealed.every(Boolean)) {
+            awardRound(state.controllingTeam, 'Board cleared!');
+          }
+        } else {
+          state.strikes++;
+          showStrikeOverlay(state.strikes);
+          renderHUD();
+          if (state.strikes >= 3) {
+            state.phase = 'STEAL';
+            state.activeTeam = 1 - state.controllingTeam;
+            renderHUD();
+            setTimeout(() => {
+              setFeedback(`3 STRIKES! ${state.teamNames[state.activeTeam]} has ONE chance to STEAL!`, 'text-amber-300');
+            }, 1050);
+          }
+        }
+        return;
+      }
+
+      // ---- PHASE: STEAL ----
+      if (state.phase === 'STEAL') {
+        if (isHit) {
+          awardRound(state.activeTeam, `${state.teamNames[state.activeTeam]} STOLE THE POINTS!`);
+        } else {
+          showStrikeOverlay(1);
+          awardRound(state.controllingTeam, `Steal missed! ${state.teamNames[state.controllingTeam]} keeps the points!`);
+        }
+      }
+    }
+
+    function finishFaceoff(winnerTeam) {
+      state.phase = 'PLAY_PASS';
+      state.activeTeam = winnerTeam;
+      state.controllingTeam = winnerTeam;
+      renderHUD();
+      showActionPrompt(
+        `${state.teamNames[winnerTeam]} WON THE FACE-OFF!`,
+        [
+          { label: 'PLAY', cls: 'bg-emerald-500 text-slate-950', fn: () => choosePlayPass('PLAY') },
+          { label: 'PASS', cls: 'bg-amber-400 text-slate-950', fn: () => choosePlayPass('PASS') }
+        ]
+      );
+    }
+
+    function choosePlayPass(choice) {
+      if (choice === 'PASS') {
+        state.controllingTeam = 1 - state.controllingTeam;
+      }
+      state.activeTeam = state.controllingTeam;
+      state.phase = 'MAIN';
+      hideActionPrompt();
+      renderHUD();
+      setFeedback(`${state.teamNames[state.controllingTeam]} chose to PLAY! 3 strikes allowed.`, 'text-yellow-200');
+    }
+
+    function awardRound(winnerTeam, headline) {
+      state.scores[winnerTeam] += state.roundPot;
+      state.phase = 'ROUND_OVER';
+      playSound('fanfare');
+      revealAllAnswers(false);
+      renderHUD();
+      showActionPrompt(
+        `${headline} (+${state.roundPot} pts)`,
+        [
+          { label: 'NEXT ROUND', cls: 'bg-yellow-400 text-slate-950', fn: () => { state.roundNumber++; loadNextQuestion(); } }
+        ]
+      );
+    }
+
+    function revealAllAnswers(updatePot = false) {
+      state.currentQ.a.forEach((item, i) => {
+        if (!state.revealed[i]) {
+          state.revealed[i] = true;
+          if (updatePot) state.roundPot += item.pts;
+        }
+      });
+      renderBoard();
+      renderHUD();
+    }
+
+    function showActionPrompt(text, buttons) {
+      document.getElementById('answerForm').classList.add('hidden');
+      const bar = document.getElementById('actionPromptBar');
+      bar.classList.remove('hidden');
+      document.getElementById('actionPromptText').textContent = text;
+      const btnWrap = document.getElementById('actionPromptButtons');
+      btnWrap.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-4 py-1.5 sm:py-2 rounded-lg font-display font-bold text-xs sm:text-sm tracking-wide shadow active:scale-95 ${b.cls}`;
+        btn.textContent = b.label;
+        btn.onclick = b.fn;
+        btnWrap.appendChild(btn);
+      });
+    }
+
+    function hideActionPrompt() {
+      document.getElementById('actionPromptBar').classList.add('hidden');
+      document.getElementById('answerForm').classList.remove('hidden');
+    }
+
+    function skipQuestion() {
+      state.roundNumber++;
+      loadNextQuestion();
+    }
+
+    function resetNewGame() {
+      state.scores = [0, 0];
+      state.roundNumber = 1;
+      state.usedIndices = [];
+      loadNextQuestion();
+    }
+
+    function editTeamName(teamIdx) {
+      const current = state.teamNames[teamIdx];
+      const next = window.prompt(`Enter name for ${current}:`, current);
+      if (next && next.trim()) {
+        state.teamNames[teamIdx] = next.trim().toUpperCase().slice(0, 14);
+        renderHUD();
+      }
+    }
+
+    function openMenuModal() {
+      document.getElementById('menuModal').classList.remove('hidden');
+      document.getElementById('menuModal').classList.add('flex');
+    }
+    function closeMenuModal() {
+      document.getElementById('menuModal').classList.add('hidden');
+      document.getElementById('menuModal').classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 7. WEB SPEECH API (VOICE RECOGNITION WITH LIVE TRANSCRIPT)
+    // =========================================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+
+    function toggleVoiceInput() {
+      if (!SpeechRecognition) {
+        setFeedback('Voice input is not supported in this browser. Please type your answer.', 'text-amber-300');
+        document.getElementById('answerInput').focus();
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      const micBtn = document.getElementById('micBtn');
+      const micLabel = document.getElementById('micLabel');
+      let finalTranscript = '';
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('mic-listening');
+        micLabel.textContent = 'LISTENING';
+        setFeedback('🎤 Listening... speak your answer clearly!', 'text-yellow-300');
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+        const live = (finalTranscript || interim).trim();
+        if (live) {
+          setFeedback(`Hearing: "${live}"`, 'text-sky-300');
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        micBtn.classList.remove('mic-listening');
+        micLabel.textContent = 'SPEAK';
+        setFeedback(`Mic error (${event.error}). You can tap SPEAK again or type.`, 'text-red-300');
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('mic-listening');
+        micLabel.textContent = 'SPEAK';
+        const said = finalTranscript.trim();
+        if (said) {
+          submitAnswer(said);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (err) {
+        setFeedback('Could not start microphone. Please try again or type.', 'text-red-300');
+      }
+    }
+
+    // Boot game on load
+    window.addEventListener('load', loadNextQuestion);
+  </script>
+</body>
+</html>
